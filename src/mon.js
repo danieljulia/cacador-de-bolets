@@ -1,0 +1,53 @@
+// El món: relleu, vegetació, arbres i erols, tot determinat per la llavor i la posició
+export const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,sm=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
+export function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let S=1;export const llavor=()=>S;
+export const h2=(i,j,s)=>{let h=Math.imul(i,374761393)^Math.imul(j,668265263)^Math.imul(s+S*131,1274126177);h=Math.imul(h^h>>>13,1103515245);h^=h>>>16;h=Math.imul(h,0x5bd1e995);return((h^h>>>15)>>>0)/4294967296};
+export function noise(x,y,s=0){const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,u=f*f*(3-2*f),v=g*g*(3-2*g);const a=h2(i,j,s),b=h2(i+1,j,s),c=h2(i,j+1,s),d=h2(i+1,j+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+export const CC=21,TC=14; // cel·la d'erols i cel·la d'arbres, en metres
+export const macro=(x,z)=>30*(noise(x/190,z/190,1)-.5)+15*(noise(x/78+3.1,z/78,2)-.5)+5*(noise(x/31,z/31+7,3)-.5)+1.3*(noise(x/11,z/11,4)-.5);
+export const cami=(x,z)=>{const w=2.2*(noise(x/13,z/13,8)-.5);return 1-sm(.30,1.15,Math.abs(noise((x+w)/70,(z+w)/70,9)-.5)*56)};
+let erols=new Map();
+// ambients: avetosa, pineda, roureda i clariana (la suma dels tres primers és 1; la clariana hi va a sobre)
+const BI=[0,0,0,0,0];export function bio(x,z){const u=noise(x/112,z/112,50)*.8+noise(x/21,z/21,53)*.2,v=noise(x/100+9,z/100,51)*.82+noise(x/19,z/19,54)*.18,ro=sm(.535,.60,u),pi=sm(.45,.53,v)*(1-ro);BI[0]=1-ro-pi;BI[1]=pi;BI[2]=ro;BI[3]=sm(.682,.725,noise(x/52,z/52,52)*.86+noise(x/11,z/11,55)*.14);BI[4]=sm(.655,.685,noise(x/88+3,z/88,58)*.9+noise(x/15,z/15,59)*.1);if(BI[4]>BI[3])BI[3]=BI[4];return BI}
+// espècies: [on surt (avetosa, pineda, roureda, clariana), bolets per erol mín, extra, amplada de l'erol, mides per edat (cm), factor de pes, arran de tronc, agrupats]
+export const SP=['rossinyol','cep','pinetell','reig','trompeta','rovello','fredolic','apagallums','muscaria','phalloides'];
+const DE={rossinyol:[[12,5,12,0],4,20,1,null,.15,.25,.38],cep:[[9,4,9,0],1,2,1.5,[4.5,7.5,11,15.5],.34,.7,.25],pinetell:[[1,20,0,1],3,8,1.4,[3,5.5,8.5,11.5],.16,.35,.2],reig:[[0,0,9,2],1,3,1.4,[5,8,12,16],.12,.2,.3],trompeta:[[0,0,13,0],12,20,.7,[2.2,3.4,5,6.8],.055,.3,.85],rovello:[[1,19,0,0],3,9,1.2,[3,5.5,8,11],.18,.35,.3],fredolic:[[4,16,0,0],9,20,1,[2.2,3.6,5,6.8],.10,0,.6],apagallums:[[.5,0,1,60],1,4,2.4,[6,13,19,25],.030,0,.1],muscaria:[[10,3,1,0],2,5,1.3,[5,9,13,18],.12,.55,.35],phalloides:[[1.5,0,11,0],1,3,1.1,[4,7,10,13],.12,.8,.3]};
+export const SOL={cep:1,reig:1,phalloides:1,apagallums:1};export const TOX={muscaria:1,phalloides:1};
+// nivells: probabilitat d'erol, part d'erols tòxics
+export const NIVELLS={facil:{p:.70,tox:.12},moderat:{p:.70,tox:.22},dificil:{p:.56,tox:.34}};let NV=NIVELLS.moderat;export const setNivell=n=>{NV=NIVELLS[n]||NIVELLS.moderat;setLlavor(S)};
+const llocW=k=>{const w=DE[k][0],c=BI[3];return(w[0]*BI[0]+w[1]*BI[1]+w[2]*BI[2])*(1-c)+w[3]*c};
+function tria(i,j,x,z){bio(x,z);let u=h2(i,j,47),t=u<NV.tox;u=t?u/NV.tox:(u-NV.tox)/(1-NV.tox);if(t&&llocW('muscaria')+llocW('phalloides')<1.2)t=false;const L=SP.filter(k=>!!TOX[k]==t);let W=L.reduce((a,k)=>a+llocW(k),0)*u;for(const k of L){W-=llocW(k);if(W<0)return k}return L[0]}
+export function setLlavor(s){S=s;erols=new Map();arb=new Map()}
+// centre i radi de l'erol d'una cel·la (sense els bolets)
+export function erolC(i,j){const k=i+','+j;let e=erols.get(k);if(e!==undefined)return e;const p=h2(i,j,40);if(p>NV.p)e=null;else{const x=(i+.18+.64*h2(i,j,41))*CC,z=(j+.18+.64*h2(i,j,42))*CC;const sp=tria(i,j,x,z),D=DE[sp],tr=h2(i,j,48)<D[6];e=cami(x,z)>.4||h2(i,j,60)<.62*BI[3]?null:{i,j,x,z,sp,n:p<.10?1+(h2(i,j,43)*3|0):D[1]+(h2(i,j,43)**1.4*(D[2]+1)|0),R:(.45+1.5*h2(i,j,44))*D[3],tr,b0:BI[2]>.5?2:BI[1]>.5?1:0,p:h2(i,j,45)*6.283}}erols.set(k,e);if(erols.size>9000)erols.delete(erols.keys().next().value);return e}
+const O=[0,0,0,0];
+// alçada, molsa, nabiueres, herba
+export function camp(x,z,fi=true){const c=cami(x,z);let m=0;const reg=noise(x/27,z/27,5),i0=Math.floor(x/1.9),j0=Math.floor(z/1.9);
+ for(let j=j0-1;j<=j0+1;j++)for(let i=i0-1;i<=i0+1;i++){const p=h2(i,j,10);if(p>.22+.62*reg)continue;const R=.50+1.05*h2(i,j,11)**1.6,dx=x-(i+h2(i,j,12))*1.9,dz=z-(j+h2(i,j,13))*1.9,q=(dx*dx+dz*dz)/(R*R);if(q<1){const b=(.16+.36*h2(i,j,14))*R*(1-q)*(1-q*.55);m=b>m?b+m*.25:m+b*.25}}
+ const[,bp,br,bc,bh]=bio(x,z);m*=(1-.75*bc)*(1-.6*br);const mo=m*(1-.9*c);let h=macro(x,z)+mo;if(fi){const i1=Math.floor(x/.55),j1=Math.floor(z/.55);let q0=0;for(let j=j1-1;j<=j1+1;j++)for(let i=i1-1;i<=i1+1;i++){const R=.24+.30*h2(i,j,15),dx=x-(i+h2(i,j,16))*.55,dz=z-(j+h2(i,j,17))*.55,q=(dx*dx+dz*dz)/(R*R);if(q<1){const b=(.05+.11*h2(i,j,18))*(1-q)*(1-q);q0=b>q0?b:q0}}h+=q0*(1-.85*c)}
+ h-=.10*c;const n1=noise(x/8.5,z/8.5,6),n2=noise(x/2.1,z/2.1,7);
+ const mol=sm(.24,.50,n1*.75+n2*.30+m*.9)*(1-c)*(1-.80*br)*(1-.8*bc)*(1-.30*bp);let b=sm(.47,.64,noise(x/15,z/15,20)*.62+noise(x/4.3,z/4.3,21)*.42)*(1-c)*(1-sm(.10,.30,m)*.85)*(1-.92*br)*(1-bc);let g=sm(.60,.74,noise(x/12,z/12,22)*.7+noise(x/2.6,z/2.6,23)*.33)*(1-c*.7);g=Math.max(g*(1-.8*br),bc*(.70+.30*n2)*(1-c*.8))+bh*.6*(1-c);
+ const e=erolC(Math.floor(x/CC),Math.floor(z/CC));if(e){const k=sm(e.R*1.25+.5,e.R*1.25+2.0,Math.hypot(x-e.x,z-e.z)),u=x/CC-Math.floor(x/CC),v=z/CC-Math.floor(z/CC),vo=Math.min(u,1-u,v,1-v)*CC,q=Math.max(k,sm(1.6,.1,vo)),t=.15+.5*bc;b*=q;g*=t+(1-t)*q}
+ O[0]=h;O[1]=mol;O[2]=b;const fu=br*(1-bc);O[3]=fu>.03&&g<.45?-fu*(1-g):g;return O}
+export const alt=(x,z)=>camp(x,z)[0];
+// arbres, roques, troncs i falgueres d'una cel·la
+let arb=new Map();
+export function cella(i,j){const k=i+','+j;let t=arb.get(k);if(t)return t;const r=rng(i*7349+j*9151+S*77),A=[],Q=[],F=[],T=[];const xx=i*TC,zz=j*TC;const lluny=(x,z,d)=>{const e=erolC(Math.floor(x/CC),Math.floor(z/CC));return!e||Math.hypot(x-e.x,z-e.z)>d+(e.tr?.9:0)};
+ const B0=bio(xx+TC/2,zz+TC/2),RO=B0[2],CL=B0[3],N=4;for(let a=0;a<N;a++)for(let b=0;b<N;b++){const x=xx+(a+.12+.76*r())*TC/N,z=zz+(b+.12+.76*r())*TC/N,p=r(),u=r(),v=r(),w=r(),q=r(),l=r();const B=bio(x,z),ro=B[2],cl=B[3];if(cl>.35||p>(.40+.42*noise(x/24,z/24,31))*(1-.42*ro)||cami(x,z)>.10||!lluny(x,z,.7))continue;const esR=u<ro,esP=!esR&&u<ro+B[1]*.95+.02;const jove=v<(cl>.05?.45:.13);const s=jove?.75+.6*w:.74+.46*w;
+   A.push({x,z,y:macroy(x,z),s,rot:q*6.283,to:.78+.44*l,lx:(u-.5)*.05,lz:(w-.5)*.05,a:jove?(esR?13+(q*3|0):l<.3?9:7+(q*2|0)):esR?10+(q*3|0):esP?4+(q*3|0):(q*4|0),R:jove?.05:(esR?.30:.17)*s,j:jove})}
+ // sotabosc de la roureda: arbres joves i prims amb fulles a totes les alçades
+ if(RO>.4&&CL<.35)for(let n=0;n<8;n++){const x=xx+r()*TC,z=zz+r()*TC,w=r(),q=r(),l=r();if(cami(x,z)>.10||!lluny(x,z,.6))continue;A.push({x,z,y:macroy(x,z),s:.62+.6*w,rot:q*6.283,to:.85+.35*l,lx:(q-.5)*.10,lz:(l-.5)*.10,a:13+(l*3|0),R:.05,j:2})}
+ // l'arbre que fa ombra a cada erol arran de tronc
+ for(let ej=Math.floor(zz/CC);ej<=Math.floor((zz+TC-.01)/CC);ej++)for(let ei=Math.floor(xx/CC);ei<=Math.floor((xx+TC-.01)/CC);ei++){const e=erolC(ei,ej);if(!e||!e.tr||e.x<xx||e.x>=xx+TC||e.z<zz||e.z>=zz+TC)continue;const q=h2(ei,ej,49),s=.92+.3*h2(ei,ej,56);A.push({x:e.x,z:e.z,y:macroy(e.x,e.z),s,rot:q*6.283,to:1,lx:0,lz:0,a:e.b0==2?10+(q*3|0):e.b0==1?4+(q*3|0):(q*4|0),R:(e.b0==2?.30:.17)*s})}
+ for(let n=0,m=r()*2.6|0;n<m;n++){const x=xx+r()*TC,z=zz+r()*TC,s=.35+.95*r()**2;if(cami(x,z)>.1||!lluny(x,z,1.5+s))continue;Q.push({x,z,y:alt(x,z)-s*.22,s,rot:r()*6.28,to:.8+.4*r(),a:r()*3|0,R:s*.80,p:.7+.45*r()})}
+ for(let n=0;n<(RO>.5&&CL<.4?4:1);n++)if(r()<(n?.75:.30+.25*RO)){const x=xx+r()*TC,z=zz+r()*TC,a=r()*6.28,L=n?1.6+r()*3:3+r()*(5+4*RO),dx=Math.cos(a)*L/2,dz=Math.sin(a)*L/2;if(cami(x,z)<.1&&lluny(x,z,3)&&lluny(x+dx,z+dz,2.5)&&lluny(x-dx,z-dz,2.5)){const y0=macroy(x-dx,z-dz),y1=macroy(x+dx,z+dz);T.push({x,z,y:(y0+y1)/2+(n?.10:.16),L,a,inc:Math.atan2(y1-y0,L),r:n?.012+.03*r():.07+(.09+.08*RO)*r(),to:.8+.4*r()})}}
+ for(let n=0;n<7;n++){const x=xx+r()*TC,z=zz+r()*TC,s=.55+.6*r();const B=bio(x,z);if(noise(x/19,z/19,33)<.52-.05*B[2]||B[3]>.4||B[1]>.6||cami(x,z)>.2||!lluny(x,z,2.6))continue;F.push({x,z,y:alt(x,z)-.02,s,rot:r()*6.28,to:.75+.5*r()})}
+ t={A,Q,F,T};arb.set(k,t);if(arb.size>2600)arb.delete(arb.keys().next().value);return t}
+const macroy=(x,z)=>macro(x,z)-.10;
+export const EDAT=['Botó','Jove','Adult','Vell'];
+// bolets d'un erol: grups, algunes parelles, mides i edats barrejades
+export function bolets(e){if(e.b)return e.b;const r=rng(e.i*4337+e.j*8821+S*19),L=[],D=DE[e.sp],si=SP.indexOf(e.sp),M=D[4],sp0=e.sp,rot=(sp0=='fredolic'||sp0=='muscaria'||sp0=='apagallums')&&e.n>4&&h2(e.i,e.j,57)<.45;const no=()=>{let s=0;for(let i=0;i<4;i++)s+=r();return(s-2)};for(let t=0;t<e.n*8&&L.length<e.n;t++){const u=r(),ed=u<.25?0:u<.60?1:u<.90?2:3,d=M?M[ed]*(.80+.42*r()):[1.5+1.5*r(),3+2*r(),5+4*r()**1.2,9+3*r()][ed]*(e.n<4?1.1:1);let x,z;if(L.length&&r()<D[7]){const o=L[r()*L.length|0],a=r()*6.283,q=(o.d+d)*.0044+r()*.03;x=o.x+Math.cos(a)*q;z=o.z+Math.sin(a)*q}else if(e.tr){const a=r()*6.283,q=(e.b0==2?.52:.36)+(sp0=='trompeta'?.5:1.5)*r()*r()+.12*r()+d*.005;x=e.x+Math.cos(a)*q;z=e.z+Math.sin(a)*q}else if(rot){const a=e.p+L.length/e.n*6.283*(.75+.5*e.R%.5)+(r()-.5)*.35,q=e.R*1.15+(r()-.5)*.22;x=e.x+Math.cos(a)*q;z=e.z+Math.sin(a)*q}else{const v=no()*1.1,w=no()*.42;x=e.x+(Math.cos(e.p)*v-Math.sin(e.p)*w)*e.R;z=e.z+(Math.sin(e.p)*v+Math.cos(e.p)*w)*e.R}
+  if(L.some(o=>Math.hypot(o.x-x,o.z-z)<(o.d+d)*(si?.0047:.0040)))continue;const y=alt(x,z),gx=(alt(x+.12,z)-alt(x-.12,z))/.24,gz=(alt(x,z+.12)-alt(x,z-.12))/.24;L.push({id:e.i+','+e.j+','+L.length,x,y:y+.004-(si?Math.min(d,8)*.0006:d*.0011),z,d,ed,sp:e.sp,v:si*24+ed*VAR+(r()*(si?3:VAR)|0),rot:r()*6.283,lx:clamp(-gx*.35,-.4,.4)+(r()-.5)*.35,lz:clamp(-gz*.35,-.4,.4)+(r()-.5)*.35,to:r(),g:Math.max(1,Math.round(D[5]*d**2.6*(.9+.2*r())))})}
+ return e.b=L}
+export const VAR=6;

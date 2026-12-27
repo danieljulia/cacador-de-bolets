@@ -1,0 +1,70 @@
+# Caçador de bolets
+
+Joc 3D en primera persona, al navegador: passeja per un bosc infinit i omple el cistell amb 5 kg de bolets. N'hi ha de deu espècies, i dues són tòxiques.
+
+**[Juga-hi](https://danieljulia.github.io/cacador-de-bolets/)**, a l'ordinador o al mòbil. També és a [pimpampum.info/bolets](https://pimpampum.info/bolets/).
+
+[![Reigs bords al peu d'un arbre, amb el títol «Caçador de bolets»](public/compartir-2.jpg)](https://danieljulia.github.io/cacador-de-bolets/)
+
+> És un joc: no el facis servir per identificar bolets de debò.
+
+## Com es juga
+
+- **Tres nivells:** al fàcil hi ha pistes amb la direcció i la distància dels bolets.
+- **Cada bolet, al seu hàbitat:** pinedes, avetoses, rouredes, clarianes i prats. N'hi ha que surten sols i n'hi ha que surten en grup.
+- **Cada espècie té una fitxa** amb foto, dades i una nota del 0 al 10.
+
+| Tecla | Què fa |
+|---|---|
+| `W A S D` | Caminar |
+| Ratolí | Mirar |
+| `Majúscules` | Córrer |
+| `C` | Ajupir-se |
+| `E` | Collir |
+| `B` | Cistell |
+| `F` | Fitxa |
+| `L` | Llista de bolets |
+| `M` | Mapa |
+| `N` | Engegar o apagar el so |
+| `Esc` | Pausa |
+| `H` | Mostrar o amagar les tecles |
+
+Al mòbil, camina amb el dit a l'esquerra de la pantalla, mira amb el dit a la dreta i cull amb el botó «Cull».
+
+## Provar-lo a l'ordinador
+
+Cal Node 22.
+
+```bash
+npm ci
+npm run build
+```
+
+El resultat és `dist/index.html`, un sol fitxer que s'obre directament al navegador. Només les lletres es carreguen de Google Fonts.
+
+Cada canvi a `main` es publica sol a GitHub Pages.
+
+## Com està fet
+
+Amb [three.js](https://threejs.org) i [esbuild](https://esbuild.github.io). Els arbres, el terreny, el cel i els bolets es generen amb codi, sense models 3D.
+
+| Fitxer | Contingut |
+|---|---|
+| `src/main.js` | Partida, controls i pantalles |
+| `src/mon.js` | Relleu, tipus de bosc i on surt cada bolet |
+| `src/terra.js` | Terra, molsa i sotabosc |
+| `src/arbres.js` | Arbres, roques i troncs |
+| `src/bolets.js`, `src/models.js` | Models dels bolets |
+| `src/especies.js` | Fitxa de cada espècie |
+| `src/cel.js`, `src/llum.js`, `src/post.js` | Cel, llum, ombres i acabat de la imatge |
+| `src/mans.js` | Mans, navalla i cistell |
+| `src/mapa.js` | Mapa del bosc |
+| `src/so.js` | So |
+
+Els scripts `tex/fes.mjs` i `sons/fes.mjs` van generar les textures i els sons. Necessiten les fotos i les gravacions originals, que no són al repositori.
+
+## Crèdits
+
+- **Sons:** gravacions de Freesound amb llicència CC0. Autors i enllaços a [sons/CREDITS.md](sons/CREDITS.md).
+- **Fotos de les fitxes:** Wikimedia Commons, cadascuna amb la seva llicència. Autors i enllaços a [tex/CREDITS.md](tex/CREDITS.md).
+- **Textos de les fitxes:** resumits de la [Viquipèdia](https://ca.wikipedia.org), CC BY-SA 4.0.

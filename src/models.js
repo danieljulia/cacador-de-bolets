@@ -1,0 +1,86 @@
+// Models de les altres nou espècies: peu, sota del barret (làmines, tubs, agulles o llis), barret, anella, volva, berrugues i escates.
+// Tot es mesura en diàmetres de barret. Atributs: col, tra (transparència, ombra pròpia) i esp (to càlid, brillantor, porus)
+import*as THREE from'three';import{rng,lerp,sm,clamp}from'./mon.js';
+const PI2=Math.PI*2,mix=(a,b,t)=>{t=clamp(t);return[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)]},bez=(a,b,c,d,t)=>{const u=1-t;return[0,1].map(i=>u*u*u*a[i]+3*u*u*t*b[i]+3*u*t*t*c[i]+t*t*t*d[i])};
+// per a cada edat [botó, jove, adult, vell]: ym vora, h alçada del barret, u quant pugen les làmines, R vora, bo bombament, rs peu dalt, rb peu baix, on ondulació
+const F={
+ cep:{sota:'tubs',ym:[.92,.80,.74,.72],h:[.52,.47,.40,.32],u:[-.02,-.02,.0,.02],R:[.40,.45,.480,.492],bo:[.62,.60,.56,.53],rs:[.30,.23,.18,.155],rb:[.50,.37,.26,.21],on:[.02,.03,.05,.09],th:[.03,.03,.028,.025],coixi:[.03,.05,.07,.085],ondY:[0,.01,.02,.035],esp:[.35,.42]},
+ pinetell:{sota:'lam',ym:[.50,.52,.50,.50],h:[.20,.10,.02,.0],u:[-.12,-.14,-.17,-.20],R:[.44,.47,.492,.495],bo:[.58,.55,.52,.50],rs:[.19,.155,.135,.125],rb:[.18,.145,.125,.11],on:[.02,.03,.05,.10],th:[.075,.06,.045,.035],fons:[.03,.07,.13,.19],ondY:[0,.01,.025,.05],N:56,esp:[.75,.30]},
+ rovello:{sota:'lam',ym:[.50,.52,.50,.50],h:[.20,.10,.02,.0],u:[-.12,-.14,-.17,-.20],R:[.44,.47,.492,.495],bo:[.58,.55,.52,.50],rs:[.22,.185,.165,.15],rb:[.20,.165,.145,.13],on:[.03,.05,.09,.14],th:[.075,.06,.045,.035],fons:[.02,.05,.09,.13],ondY:[0,.01,.025,.05],N:78,esp:[.15,.22]},
+ reig:{sota:'lam',ym:[.62,1.0,1.02,1.05],h:[.52,.40,.25,.13],u:[.10,.10,.06,.02],R:[.36,.455,.49,.495],bo:[.64,.60,.55,.52],rs:[.12,.10,.085,.08],rb:[.17,.125,.105,.10],on:[.01,.02,.04,.07],th:[.02,.018,.015,.014],ondY:[0,.005,.012,.025],N:60,anella:.80,volva:1,esp:[.75,.75]},
+ trompeta:{sota:'llis',emb:1,esp:[.15,.12]},
+ llengua:{sota:'agu',ym:[.50,.46,.44,.42],h:[.26,.23,.19,.14],u:[.0,-.01,-.02,-.04],R:[.43,.46,.485,.49],bo:[.60,.57,.55,.52],rs:[.24,.19,.165,.15],rb:[.25,.20,.18,.17],on:[.05,.10,.14,.19],th:[.05,.045,.04,.035],ondY:[.01,.025,.045,.07],fora:.09,esp:[.55,.15]},
+ fredolic:{sota:'lam',ym:[.80,.82,.80,.78],h:[.46,.33,.23,.17],u:[.12,.10,.07,.04],R:[.40,.465,.49,.495],bo:[.60,.56,.52,.50],rs:[.13,.10,.090,.085],rb:[.145,.11,.10,.095],on:[.02,.04,.07,.11],th:[.018,.015,.013,.012],ondY:[0,.01,.025,.05],N:40,melic:.045,esp:[.15,.16]},
+ apagallums:{sota:'lam',ym:[1.9,1.42,1.16,1.10],h:[.85,.40,.21,.14],u:[.30,.12,.07,.04],R:[.30,.465,.49,.495],bo:[.66,.60,.54,.51],rs:[.085,.052,.042,.040],rb:[.15,.095,.080,.075],on:[.01,.02,.03,.05],th:[.02,.014,.012,.011],ondY:[0,.006,.014,.025],N:60,anella:.74,melic:.055,bulb:1,esc:1,esp:[.45,.10]},
+ muscaria:{sota:'lam',ym:[.62,.98,1.0,1.0],h:[.60,.42,.24,.10],u:[.10,.10,.06,.02],R:[.36,.455,.49,.495],bo:[.66,.60,.55,.52],rs:[.15,.095,.080,.075],rb:[.24,.16,.125,.115],on:[.01,.015,.03,.05],th:[.02,.018,.015,.014],ondY:[0,.004,.010,.02],N:60,anella:.80,bulb:1,ber:1,esp:[.45,.85]},
+ phalloides:{sota:'lam',ym:[.66,1.08,1.08,1.08],h:[.54,.40,.24,.13],u:[.10,.10,.06,.02],R:[.36,.455,.49,.495],bo:[.64,.60,.55,.52],rs:[.12,.085,.075,.070],rb:[.18,.125,.105,.10],on:[.01,.015,.03,.05],th:[.02,.016,.014,.013],ondY:[0,.004,.012,.022],N:58,anella:.84,volva:1,esp:[.30,.55]}};
+export const ALT={rovello:.55,rossinyol:.85,cep:1.1,pinetell:.55,reig:1.2,trompeta:1.35,llengua:.55,fredolic:1,apagallums:1.35,muscaria:1.2,phalloides:1.25};
+export function model(sp,ed,v,det){const r=rng(ed*991+v*57+sp.length*7717+sp.charCodeAt(1)*131+5),f=F[sp],lac=sp=='pinetell'||sp=='rovello',A=[240,60,20][det],P=[],C=[],I=[],q=k=>f[k]?f[k][ed]:0,E0=f.esp;
+ const ph=Array.from({length:8},()=>r()*PI2),am=Array.from({length:4},()=>.65+.7*r()),n1=3+(r()*2|0),n2=5+(r()*3|0);const on=a=>.50*am[0]*Math.sin(n1*a+ph[0])+.30*am[1]*Math.sin(n2*a+ph[1])+.45*am[2]*Math.sin(2*a+ph[2])+.25*Math.sin(a+ph[3]),onY=a=>.6*am[1]*Math.sin(n1*a+ph[4])+.5*am[2]*Math.sin(n2*a+ph[5])+.4*Math.sin(a+ph[6]);
+ const inc=(r()-.5)*(f.fora?.30:.20),di=r()*PI2,cd=Math.cos(di),sd=Math.sin(di),tilt=(r()-.5)*[.10,.22,.34,.40][ed];
+ // un punt: deforma la vora, inclina el barret i corba el peu
+ const pt=(rad,y,a,k,c,t,o,po=0)=>{const kk=k*k;let R1=rad*(1+q('on')*on(a)*kk),x=Math.cos(a)*R1,z=Math.sin(a)*R1,Y=y+q('ondY')*onY(a)*kk*k;const s=x*cd+z*sd,cap=k>=0&&!f.emb?sm(.0,.25,rad)*(k>0?1:0):0;Y+=tilt*s*cap;const b=inc*Math.max(0,y)**2*.6+(f.fora||0)*(k>0?sm(0,.3,rad)*.5:0);P.push(x+cd*b,Y,z+sd*b);C.push(c[0],c[1],c[2],t,o,E0[0],E0[1],po)};
+ // anells successius units per triangles
+ const pell=(n,fn,B=A)=>{const b0=P.length/3;for(let i=0;i<=n;i++)for(let j=0;j<B;j++)fn(i/n,j/B*PI2,j,i);for(let i=0;i<n;i++)for(let j=0;j<B;j++){const a=b0+i*B+j,b=b0+i*B+(j+1)%B;I.push(a,a+B,b,b,a+B,b+B)}};
+ const nf=(a,y)=>.5+.5*Math.sin(a*13+ph[1]+y*7+2*Math.sin(a*3+y*11));
+ if(f.emb){// trompeta: un embut buit amb la vora girada enfora
+  const H=[1.7,1.55,1.40,1.25][ed]*(.88+.24*r()),RR=[.34,.44,.5,.5][ed],w=[.03,.06,.09,.11][ed],rb=.07,NN=[60,20,7][det];const pr=t=>[lerp(rb,.17,sm(0,.6,t))+(RR-.17)*Math.pow(sm(.35,1,t),1.5),H*(1-.0*t)*Math.min(1,t*1.04)-(t>.88?(t-.88)*(t-.88)*H*[4,7,11,14][ed]:0)];
+  const po=(rad,y,a,t)=>{const k=sm(.45,1,t);const R1=rad*(1+w*on(a)*k*1.3),b=inc*y*y*.5;P.push(Math.cos(a)*R1+cd*b,y+w*.9*onY(a)*k*k,Math.sin(a)*R1+sd*b)};
+  pell(NN,(t,a)=>{const[R,y]=pr(t),g=Math.sin(a*7+ph[1]+t*5+Math.sin(a*3+t*9))*.5+.5,g2=Math.sin(a*17+ph[2]+3*Math.sin(t*6))*.5+.5;po(R+.008*g*sm(0,.3,t)+.004*g2,y,a,t);const c=mix(mix([.24,.22,.21],[.50,.48,.47],sm(.05,.6,t)*.8+.2*g),[.36,.34,.33],g2*.5);C.push(...c,.12*t,.55+.45*t,...E0,0)});
+  pell(NN,(t,a)=>{const u=1-t,[R,y]=pr(u),g=Math.sin(a*29+ph[3]+Math.sin(u*20))*.5+.5;const p2=Math.max(.001,R-.018-.004*g);po(t>.98?.001:p2,Math.max(y+.012,.12),a,u);const c=mix(mix([.13,.105,.095],[.31,.265,.235],sm(.55,1,u)),[.42,.36,.31],sm(.93,1,u)*.5+.22*g*sm(.6,1,u));C.push(...c,.1,.18+.82*sm(.35,.95,u),...E0,0)});
+  return fi()}
+ const j=()=>.9+.2*r(),ym=q('ym')*(.9+.2*r()),h=q('h')*j(),R=q('R'),rs=q('rs')*j(),rb=q('rb')*j(),th=q('th'),y0=ym+q('u'),bo=q('bo'),NS=[26,9,4][det],NU=[26,8,3][det],NT=[34,11,4][det];
+ // colors
+ 
+ const peuC=(t,a,y)=>{const n=nf(a,y);switch(sp){
+  case'cep':{const x=a*13/PI2*2,yy=t*13,m=Math.min(Math.abs(((x+yy)%1+1)%1-.5),Math.abs(((x-yy)%1+1)%1-.5))*2;return mix(mix([.80,.68,.52],[.90,.82,.69],n),[.97,.93,.85],sm(.30,.0,m)*sm(.35,.8,t))}
+  case'pinetell':{const s=Math.sin(a*5+ph[3])*Math.sin(y*30+ph[4])+.5*Math.sin(a*9+y*19);return mix(mix([.93,.72,.50],[.90,.60,.33],n),[.80,.40,.16],sm(.75,1.0,s)*.8)}
+  case'rovello':{const s=Math.sin(a*5+ph[3])*Math.sin(y*30+ph[4])+.5*Math.sin(a*9+y*19);return mix(mix([.84,.66,.56],[.74,.46,.38],n),[.58,.22,.20],sm(.7,1.0,s)*.85)}
+  case'reig':return mix([.97,.86,.45],[.95,.77,.32],n);
+  case'llengua':return mix([.96,.90,.80],[.90,.76,.55],.35*n+.4*sm(.3,0,t));
+  case'fredolic':return mix(mix([.95,.94,.92],[.80,.79,.77],n*.6),[.62,.61,.60],.25*sm(.4,1,t)*n);
+  case'apagallums':{const z=Math.sin(y*62+2.2*Math.sin(a*2+ph[2])+1.2*Math.sin(a*5+y*9));return mix([.52,.43,.34],[.83,.76,.65],sm(.05,.65,z)*.95+(t>f.anella?.4:0))}
+  case'muscaria':return mix([.97,.95,.90],[.91,.87,.78],n*.6+.3*sm(.3,0,t));
+  default:{const z=Math.sin(y*46+2.6*Math.sin(a*3+ph[2])+1.3*Math.sin(a*7));return mix([.94,.93,.85],[.80,.80,.62],sm(.2,.9,z)*.5)}}};
+ const lamC={pinetell:[.93,.60,.29],rovello:[.66,.42,.42],reig:[.98,.83,.36],fredolic:[.86,.85,.82],apagallums:[.96,.92,.84],muscaria:[.97,.95,.90],phalloides:[.95,.95,.89]}[sp],tubC=[[.96,.94,.86],[.95,.90,.74],[.84,.80,.48],[.62,.62,.28]][ed];
+ const zon=(k,a)=>.5+.5*Math.sin(k*44+1.9*Math.sin(a*2+ph[1])+.8*Math.sin(a*5+ph[2]));
+ const barC=(k,a)=>{const n=nf(a,k),fb=.5+.5*Math.sin(a*67+ph[2]+3*Math.sin(k*8+a*4)),fb2=.5+.5*Math.sin(a*113+ph[5]+2*Math.sin(k*13));switch(sp){
+  case'cep':{const c=mix([[.70,.53,.36],[.60,.39,.22],[.52,.31,.16],[.50,.30,.15]][ed],[.40,.22,.11],.45*sm(.9,.1,k)+.25*n);return mix(c,[.86,.74,.57],sm(.965,1,k)*.7)}
+  case'pinetell':{let c=mix([.91,.57,.27],[.78,.38,.15],zon(k,a)*sm(.12,.4,k)*(.30+.35*(.5+.5*Math.sin(a*3+k*9+ph[5])))+.25*n);c=mix(c,[.94,.74,.50],.35*fb*sm(.8,1,k));return mix(c,[.50,.52,.33],[0,.10,.35,.70][ed]*sm(.45,1.15,.5*Math.sin(a*3+k*7+ph[4])+.5*Math.sin(a*7-k*5+ph[6])+.35))}
+  case'rovello':{let c=mix([.77,.53,.38],[.64,.38,.28],zon(k,a)*.28*sm(.2,.6,k)+.45*n);c=mix(c,[.60,.38,.32],.35*sm(.45,.0,k));return mix(c,[.47,.53,.40],[.05,.30,.55,.85][ed]*sm(.35,1.1,.5*Math.sin(a*3+k*6+ph[4])+.5*Math.sin(a*5-k*4+ph[6])+.35))}
+  case'reig':return mix(mix([.90,.22,.03],[.93,.33,.05],n*.6+.3*k),[.97,.60,.14],sm(.88,1,k)*(.55+.45*(.5+.5*Math.sin(a*60)))*(ed?1:.2));
+  case'llengua':return mix(mix([.90,.70,.46],[.82,.57,.33],n*.7+.25*Math.sin(a*2+ph[3])*k),[.97,.87,.71],sm(.85,1,k)*.6);
+  case'fredolic':return mix(mix([.25,.24,.235],[.53,.51,.49],sm(.05,1,k)*.75+.12*n),[.19,.18,.18],fb*fb2*.6*sm(.0,.25,k)+.35*sm(.22,0,k));
+  case'apagallums':return mix(mix([.88,.80,.67],[.76,.63,.47],n*.5+.35*fb*k),[.40,.27,.17],sm(.24,.13,k));
+  case'muscaria':return mix(mix([.74,.045,.025],[.86,.13,.03],n*.5+.35*k),[.95,.44,.10],sm(.80,1,k)*[.0,.25,.55,.85][ed]);
+  default:return mix(mix([.47,.48,.24],[.64,.64,.42],sm(.1,.9,k)+.12*n),[.38,.42,.18],fb*fb2*.55*sm(1,.3,k)+.0)}};
+ // peu
+ const bulb=f.bulb?1:0;
+ pell(NS,(t,a,_,i)=>{const y=y0*t;let R1=lerp(rb,rs,sm(0,sp=='cep'?.95:.6,t));if(sp=='cep')R1*=1+.16*Math.sin(Math.PI*clamp(t*1.4))*(ed<2?1:.3);if(bulb)R1*=1+.55*sm(.13,.02,t)-.02;R1*=(1+.03*Math.sin(a*3+ph[2])+.012*nf(a,y));
+  if(sp=='muscaria'){const e=sm(.24,.05,t);R1*=1+.09*e*Math.max(0,Math.sin(t*95))*(.6+.4*Math.sin(a*11+t*40))}
+  pt(i==0?R1*.3:R1,y-(i==0?.03:0),a,0,peuC(t,a,y),.15,(.60+.40*sm(0,.25,t))*(1-.35*sm(.85,1,t)))});
+ // sota del barret
+ const N=f.N||0,cu=Array.from({length:(N||60)+1},()=>[r(),r()]);const a0=[rs*.98,y0],a3=[R,ym],a1=[lerp(rs,R,.38),y0-q('coixi')+(f.sota=='lam'&&q('u')>0?.015:0)-(lac?-.03:0)],a2=[lerp(rs,R,.86),ym-q('coixi')*1.15+(q('u')>0?q('u')*.55:-.02)+(lac?-.0:0)];
+ pell(NU,(t,a,jx)=>{let[rad,y]=bez(a0,a1,a2,a3,t);const k=clamp((rad-rs)/(R-rs));let c,ao=1,tr=.35,po=0;const e=sm(0,.08,t)*sm(1,.72,t);
+  if(f.sota=='lam'){const u=a/PI2*N,g=Math.floor(u),fr=u-g,l=cu[g%N];// fulla prima, vall ampla; una de cada dues és curta
+   let m=det==0?[1,.25,0,.25][Math.floor(fr*4+.01)%4]:det==1?(jx%2?1:.1):.5;if(g%2)m*=sm(.10+.42*l[0],.20+.42*l[0],t);y-=(m)*.040*e*(R>.42?1:.6);c=mix(mix(lamC,[lamC[0]*.62,lamC[1]*.55,lamC[2]*.48],.9*(1-m)),lamC,.15*l[1]);ao=.45+.55*m;tr=.5+.4*k;if(lac&&ed>1)c=mix(c,[.52,.56,.36],sm(.7,1,Math.sin(a*4+ph[2]+t*6))*.5)}
+  else if(f.sota=='tubs'){c=mix(tubC,[tubC[0]*.86,tubC[1]*.84,tubC[2]*.74],nf(a,t*3)*.5);ao=.72+.28*sm(0,.4,t);tr=.2;po=1}
+  else{const M=80,row=Math.round(t*NU),m=det==0?((jx%3==0)==true&&(row%2==0)?1:0):det==1?(jx+row)%2:.5;y-=m*(.050+.02*cu[(jx/3|0)%60][0])*e;c=mix([.82,.62,.40],[.97,.86,.69],m);ao=.5+.5*m;tr=.45}
+  pt(rad,y,a,.12+.88*k,c,tr,ao*(.62+.38*sm(0,.5,t)),po)});
+ // vora i barret
+ const NR=[4,2,1][det],cv=barC(1,0);pell(NR,(t,a)=>{const b=t*Math.PI;pt(R+Math.sin(b)*th*.5,ym+th*.5*(1-Math.cos(b)),a,1,mix(lamC||tubC,barC(1,a),sm(.1,.6,t)),.6,.95)});
+ const yT=ym+th,yc=f.fons?yT+h-q('fons'):yT+h,t1=f.fons?[bo*1.02,yT+h*.7+.035]:[bo*1.10,yT+h*.55],t2=f.fons?[.26,yT+h*.9+[.03,.0,-.06,-.12][ed]]:[bo*(ed==0?.80:.70),yc+(.0)];const cim=t=>{let[x,y]=bez([R,yT],t1,t2,[0,yc],t);if(f.melic)y+=f.melic*Math.exp(-((x/.11)**2));return[x,y]};
+ pell(NT,(t,a,_,i)=>{const[x,y]=cim(t),k=clamp(x/.5),fb=Math.sin(a*67+ph[2]+3*Math.sin(k*8+a*4));let d=.003*(nf(a,k*3)-.5)*sm(0,.4,k);if(sp=='fredolic')d+=.0004*fb*sm(.05,.4,k);if(sp=='llengua'||sp=='cep')d+=.007*Math.sin(a*5+ph[1]+k*9)*sm(0,.4,k);if(sp=='reig'&&ed)d-=.004*(.5+.5*Math.sin(a*60))*sm(.86,.98,k);pt(Math.max(x,.0008),y+d,a,k,barC(k,a),f.sota=='lam'&&!lac?.25+.4*sm(.6,1,k):.10,f.fons?1-.35*sm(.5,.0,k)*(ed>1?1:.3):1)});
+ // anella: faldilla que penja del peu
+ if(f.anella&&ed>0){const ya=y0*f.anella,w=sp=='apagallums'?.055:[0,.075,.085,.07][ed],L=sp=='apagallums'?.035:[0,.11,.13,.12][ed],c=sp=='reig'?[.97,.83,.40]:sp=='apagallums'?[.90,.83,.72]:[.96,.95,.89],B=[96,36,12][det],rk=lerp(rb,rs,sm(0,.6,f.anella));
+  pell([10,4,2][det],(t,a)=>{const g=Math.sin(a*19+ph[1]+Math.sin(a*4))*.5+.5,x=rk*.97+w*Math.pow(t,.7)*(1+.16*g*t+.12*Math.sin(a*3+ph[5])*t),y=ya-L*t*t*(.85+.3*Math.sin(a*2+ph[3])*.5)+.012*t;pt(x,y,a,0,mix(c,[c[0]*.86,c[1]*.84,c[2]*.76],.6*g*(1-t)+(sp=='apagallums'?sm(.8,1,t)*.7:0)),.6,.78+.22*t)},B)}
+ // volva: bossa blanca a la base; al botó, encara embolcalla mig bolet
+ if(f.volva){const B=[96,36,12][det],hv=ed==0?ym+h*(sp=='reig'?.34:.42):[0,.34,.30,.26][ed]*(.9+.2*r()),rv=ed==0?.54:rb*1.75,bl=[.965,.955,.92];pell([14,6,3][det],(t,a)=>{const l=.16*Math.sin(n1*a+ph[5])+.10*Math.sin(n2*a+ph[1]),x=ed==0?rv*Math.pow(Math.sin(Math.PI*clamp(.10+.62*t)),.55):lerp(rb*.6,rv,sm(0,.35,t))*(1+.12*t*Math.sin(a*2+ph[2])),y=-.05+(hv+.05)*t*(1+l*t*(ed==0?.45:1));pt(x+(ed==0?.012:0),y,a,0,mix(bl,[.78,.74,.64],.35*nf(a,t*2)+.45*sm(.25,0,t)),.35,.65+.35*t)},B)}
+ // berrugues i escates enganxades al barret
+ if(f.ber||f.esc){const M=f.ber?[95,80,58,42][ed]:[80,190,260,250][ed],S=[7,5,3][det];for(let i=0;i<M;i++){const u=(i+.5)/M,k0=f.ber?Math.sqrt(u)*.94:.2+.77*Math.pow(u,.62),a=i*2.39996+(r()-.5)*.5;if(det==2&&i%2)continue;let lo=0,hi=1;for(let s=0;s<14;s++){const m=(lo+hi)/2;cim(m)[0]>k0*.5?lo=m:hi=m}
+   const sz=f.ber?(.017+.019*r())*(1.15-.35*k0)*[1.15,1,.95,.9][ed]:(.010+.016*r())*(1.25-.55*k0),st=f.ber?1:1.7,b0=P.length/3,al=f.ber?(.013+.008*r())*[1,1,.8,.6][ed]:.006;const c=f.ber?mix([.985,.965,.90],[.93,.86,.70],r()*.7):mix([.56,.42,.29],[.45,.32,.22],r());const am2=r()*6;
+   const vt=(dr,da,up,o)=>{const kk=clamp(k0*.5+dr,.002,.499);let l=0,g=1;for(let s=0;s<12;s++){const m=(l+g)/2;cim(m)[0]>kk?l=m:g=m}pt(kk,cim((l+g)/2)[1]+up,a+da/Math.max(kk,.05),clamp(kk/.5),c,.15,o)};
+   vt(0,0,al,1);for(const[e,up,o]of[[.62,al*.8,1],[1.05,-.003,.72]])for(let s=0;s<S;s++){const w=s/S*PI2,z=sz*e*(.8+.4*Math.sin(am2+s*2.4));vt(Math.cos(w)*z,Math.sin(w)*z*st,up,o)}
+   for(let s=0;s<S;s++){const p=(s+1)%S;I.push(b0,b0+1+p,b0+1+s);I.push(b0+1+s,b0+1+p,b0+1+S+s,b0+1+p,b0+1+S+p,b0+1+S+s)}}}
+ return fi();
+ function fi(){const g=new THREE.BufferGeometry(),D=new THREE.InterleavedBuffer(new Float32Array(C),8);g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('col',new THREE.InterleavedBufferAttribute(D,3,0));g.setAttribute('tra',new THREE.InterleavedBufferAttribute(D,2,3));g.setAttribute('esp',new THREE.InterleavedBufferAttribute(D,3,5));g.setIndex(I);g.computeVertexNormals();return g}}

@@ -1,0 +1,19 @@
+{
+  "name": "cacador-de-bolets",
+  "version": "5.0.0",
+  "private": true,
+  "description": "Joc 3D al navegador: omple el cistell amb 5 kg de bolets en un bosc infinit",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "homepage": "https://danieljulia.github.io/cacador-de-bolets/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/danieljulia/cacador-de-bolets.git"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  }
+}
