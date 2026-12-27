@@ -1,6 +1,6 @@
 # Caçador de bolets
 
-Joc 3D en primera persona, al navegador: passeja per un bosc infinit i omple el cistell amb 5 kg de bolets. N'hi ha de deu espècies, i dues són tòxiques.
+Joc 3D en primera persona, al navegador: passeja per un bosc infinit i omple el cistell amb 5 kg de bolets. N'hi ha de vint-i-dues espècies, i quatre són tòxiques.
 
 **[Juga-hi](https://danieljulia.github.io/cacador-de-bolets/)**, a l'ordinador o al mòbil.
 

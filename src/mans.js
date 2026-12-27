@@ -42,7 +42,7 @@ export function fesMans(sc){const VS=(o='')=>`attribute vec3 col;varying vec3 vP
  const G=[],cu=v=>G[v]||(G[v]=new Inst(sc,[geom(v,1)],[mB],60));
  const mH=mat({uni:{uProp:{value:0},uTo:{value:.5}},side:THREE.DoubleSide,vs:`attribute vec3 col;attribute vec2 tra;attribute vec3 esp;uniform float uTo;${VARI}void main(){vO=position;vec4 p=modelMatrix*vec4(position,1.);vP=p.xyz;vN=mat3(modelMatrix)*normal;vC=col;vTr=tra;vE=esp;vT=uTo;gl_Position=projectionMatrix*viewMatrix*p;}`,fs:FRAG,ombra:'void main(){}'}),gH=[];const held=o(new THREE.BufferGeometry(),mH);
  const pila=[];const Q=new THREE.Quaternion(),E=new THREE.Euler();
- return{esq,na,ci,nv,cs,held,pila,agafa(k){held.geometry=gH[k.v]||(gH[k.v]=geom(k.v,0));mH.uniforms.uTo.value=k.to},
+ return{esq,na,ci,nv,cs,held,pila,agafa(k){if(gH.v!==k.v){if(gH.v!==undefined)held.geometry.dispose();gH.v=k.v;held.geometry=geom(k.v,0)}mH.uniforms.uTo.value=k.to},
   // cada bolet troba lloc a la pila segons el pes acumulat
   posa(k,kg){const al=ALT[k.sp]||1,r=rng(pila.length*917+5),f=clamp(kg/5),d=Math.min(.17,k.d*.01),ple=Math.pow(f,.85)*1.12*CI.h+.015,a=pila.length*2.39996+r()*.7,q=Math.sqrt(r()),y0=ple+.045*f*(1-q*q),R=lerp(CI.b,CI.R,clamp(y0/CI.h))-.012-d*.42;al>1.05?E.set((r()<.5?1:-1)*(1.25+.5*r()),r()*PI2,(r()-.5)*.7):E.set((r()-.5)*2.4+(r()<.25?Math.PI:0),r()*PI2,(r()-.5)*2.4);Q.setFromEuler(E);pila.push([k.v,Math.cos(a)*R*q,Math.max(d*.35,y0),Math.sin(a)*R*q,d,Q.x,Q.y,Q.z,Q.w]);this.refes()},
   refes(){G.forEach(g=>g.buida());const n=pila.length;for(let i=Math.max(0,n-190);i<n;i++){const p=pila[i];cu(p[0]).posa(p[1],p[2],p[3],p[4],p[5],p[6],p[7],p[8])}G.forEach(g=>g.fi())},
