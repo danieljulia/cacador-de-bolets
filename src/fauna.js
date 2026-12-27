@@ -1,0 +1,122 @@
+// Vida del bosc: esquirols, cabirols, gaigs i mallerengues carboneres, amb el seu comportament
+import*as THREE from'three';import{TACT,U,mat}from'./llum.js';import{nou,prepara}from'./animals.js';import{alt,macro,bio,cella,cami,TC,clamp,lerp,sm}from'./mon.js';
+const r=Math.random,R=(a,b)=>a+(b-a)*r(),PI=Math.PI,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),da=(a,b)=>{let d=(b-a)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;return d};
+const s_=Math.sin,c_=Math.cos;
+const X=V(),Y=V(),Z=V(),Mx=new THREE.Matrix4(),Q=new THREE.Quaternion();
+// --- postures: omplen a.m.R (tres angles per os)
+const P=(a,b,x,y,z)=>{const q=a.m.R;q[b*3]=x;q[b*3+1]=y;q[b*3+2]=z},zero=a=>a.m.R.fill(0);
+const POS={
+ cabirol(a,t){zero(a);const w=a.v,re=s_(t*1.6+a.f)*.012,q=a.post;
+  if(q=='fuig'){const p=a.pas%1,o=[0,.07,.50,.57];for(const[b,f,h]of[[6,o[0],0],[9,o[1],0],[12,o[2],1],[15,o[3],1]]){const u=(p+f)%1,g=c_(u*2*PI),l=Math.max(0,s_(u*2*PI+(h?.5:.2)));P(a,b,0,0,(h?.75:.72)*g+(h?.05:.15));P(a,b+1,0,0,h?.95*l-.15:-1.25*l);P(a,b+2,0,0,h?-1.0*l:-.7*l)}const c=c_(p*2*PI);P(a,0,0,0,.13*s_(p*2*PI+.7));P(a,1,0,0,.10-.12*c);P(a,2,0,0,.05);P(a,3,0,0,-.10+.1*c);P(a,4,0,-.4,-.7);P(a,5,0,.4,-.7);return}
+  if(w>.05){const A=.33*clamp(w/.8,.4,1.2);for(const[b,f,h]of[[12,0,1],[6,.27,0],[15,.5,1],[9,.77,0]]){const u=(a.pas+f)%1;const g=u<.62?lerp(1,-1,u/.62):-c_((u-.62)/.38*PI),l=u<.62?0:s_((u-.62)/.38*PI);P(a,b,0,0,A*g+(h?.10*l:.18*l));P(a,b+1,0,0,h?.42*l:-.62*l);P(a,b+2,0,0,h?-.45*l:-.45*l)}}
+  const o=a.orella||0;
+  if(q=='menja'){const n=s_(t*2.3+a.f)*.05,m=s_(t*7+a.f)*.03;P(a,1,0,.10*s_(t*.5+a.f),-1.42+n);P(a,2,0,.14*s_(t*.37+a.f),-.62);P(a,3,0,0,.42+m);P(a,0,0,0,-.05);if(w<.05){P(a,6,0,0,.22);P(a,9,0,0,-.12)}}
+  else if(q=='alerta'){P(a,1,0,a.mira*.35,.16+re);P(a,2,0,a.mira*.35,.10);P(a,3,0,a.mira*.3,-.18)}
+  else{P(a,1,0,a.mira*.3,-.16+re+.04*s_(a.pas*4*PI));P(a,2,0,a.mira*.3,-.06);P(a,3,0,a.mira*.3,.06)}
+  const al=q=='alerta';P(a,4,0,(al?.55:0)+.5*Math.max(0,s_(t*.9+a.f))*(o%2),al?.10:-.12);P(a,5,0,(al?-.55:0)-.5*Math.max(0,s_(t*1.1+a.f*2))*((o+1)%2),al?.10:-.12)},
+ esquirol(a,t){zero(a);const q=a.post,cu=(l,k=0)=>l.forEach((z,i)=>P(a,13+i,0,k*s_(t*1.3+i*.7+a.f),z));const tic=a.tic>0?s_(a.tic*34)*.35:0;
+  if(q=='salta'||q=='corre'){const p=a.pas%1,g=c_(p*2*PI),A=q=='corre'?1.15:.8;P(a,0,0,0,.22*s_(p*2*PI+.5)*A);P(a,1,0,0,-.35*g*A);P(a,2,0,0,.25*g*A);for(const b of[3,5]){P(a,b,0,0,-.95*c_(p*2*PI+.4)*A+.2);P(a,b+1,0,0,.35*Math.max(0,s_(p*2*PI))*A)}for(const b of[7,10]){P(a,b,0,0,.85*c_(p*2*PI-.2)*A-.1);P(a,b+1,0,0,-.55*c_(p*2*PI-.2)*A);P(a,b+2,0,0,.5*c_(p*2*PI-.2)*A)}cu([-.35-.18*g,-.12+.12*g,.12,.16-.1*g,.12]);return}
+  if(q=='puja'){const p=a.pas%1,g=c_(p*2*PI)*(a.v>.05?1:0);P(a,0,0,0,.08*g);P(a,1,0,0,-.22*g);P(a,2,0,a.mira*.5,a.v>.05?.1:.30);for(const[b,k]of[[3,1],[5,-1]]){P(a,b,-.45*k,0,.75-.7*g);P(a,b+1,0,0,.1)}for(const[b,k]of[[7,1],[10,-1]]){P(a,b,-.40*k,0,-.25+.7*g);P(a,b+1,0,0,-.4*g);P(a,b+2,0,0,-.5)}cu([-.18+tic,-.10+tic,-.05+tic,.1,.15],.06);return}
+  if(q=='seu'){const n=s_(t*17)*.05*(a.menja?1:0);P(a,0,0,0,.98);P(a,1,0,0,.12);P(a,2,0,a.mira*.6,-1.02+n);for(const[b,k]of[[3,1],[5,-1]]){P(a,b,.28*k,0,.35+n);P(a,b+1,.35*k,0,1.25+n)}for(const b of[7,10]){P(a,b,0,0,-.62);P(a,b+1,0,0,-.10);P(a,b+2,0,0,-.26)}cu([-2.45+tic*.5,-.42,.05,.62,.75],.04);return}
+  // ajupit, ensumant
+  const n=s_(t*9)*.04;P(a,1,0,0,-.10);P(a,2,0,a.mira*.6,-.22+n);cu([-.75+tic,-.55+tic,-.10,.45,.55],.05)},
+ ocell(a,t){zero(a);const S=a.m.S,o=a.obre;S[3]=lerp(1,.35,o);for(let i=4;i<8;i++)S[i]=lerp(i%2?1:.25,1,o);a.m.u.uObe.value=o;const g=a.k=='gaig';
+  if(o>.5){const k=a.plega,w=a.ala*2*PI,u=c_(w)*(g?.85:.95)*(1-k),d=c_(w-.9)*(g?.55:.6)*(1-k);const sw=.25*Math.max(0,s_(w))*(1-k)+k*1.25;P(a,4,-(u*.9+.12),sw*.8,0);P(a,6,u*.9+.12,-sw*.8,0);P(a,5,-d,sw*.9,0);P(a,7,d,-sw*.9,0);P(a,1,0,0,-a.puja*.5);P(a,2,0,0,-a.fre*.5);P(a,8,0,0,-1.25+a.fre*1.5);P(a,0,0,0,a.fre*.65);return}
+  const i=a.ajup||0,b=(g?.42:.50)-i*.75;P(a,0,0,0,b);P(a,8,0,0,-b);P(a,2,0,0,(g?-.10:-.06)+(a.tic>0?s_(a.tic*22)*.16:0));P(a,1,(a.incl||0),a.mira,-b*.75+(a.crit>0?.25:0)+i*-.35);P(a,9,0,0,a.crit>0?-.30-.15*s_(t*26):0)}};
+export function fesFauna(sc,arb){let so=null;const L=[],F=arb.forma,N=TACT?{esquirol:1,cabirol:1,gaig:1,mallerenga:3}:{esquirol:2,cabirol:1,gaig:2,mallerenga:5};
+ const espera={esquirol:0,cabirol:0,gaig:0,mallerenga:0};let ex=0,ez=0,per=1,cfx=0,cfz=-1;
+ // ombra suau a terra, desplaçada segons el sol
+ const og=new THREE.PlaneGeometry(2,2,8,8).rotateX(-PI/2),NO=14,oA=new THREE.InstancedBufferAttribute(new Float32Array(NO*4),4),oB=new THREE.InstancedBufferAttribute(new Float32Array(NO*2),2);oA.setUsage(THREE.DynamicDrawUsage);const oi=new THREE.InstancedBufferGeometry();oi.index=og.index;oi.setAttribute('position',og.attributes.position);oi.setAttribute('iA',oA);oi.setAttribute('iB',oB);
+ const om=mat({vs:`attribute vec4 iA;attribute vec2 iB;varying vec2 v;varying float k;varying vec3 vP;void main(){v=position.xz;k=iB.y;vec2 q=position.xz*vec2(iA.w,iB.x);float c=cos(iA.z),s=sin(iA.z);vec2 w=vec2(c*q.x-s*q.y,s*q.x+c*q.y)+iA.xy;vP=vec3(w.x,mapa(w).x+.035,w.y);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);gl_Position.z-=.0006*gl_Position.w;}`,fs:`varying vec2 v;varying float k;varying vec3 vP;void main(){float a=smoothstep(1.,.15,length(v))*k*exp(-dot(vP-uCam,vP-uCam)*.0006);gl_FragColor=vec4(vec3(1.-a),1.);}`});om.transparent=true;om.depthWrite=false;om.blending=THREE.MultiplyBlending;om.premultipliedAlpha=true;const omO=new THREE.Mesh(oi,om);omO.frustumCulled=false;sc.add(omO);
+ // --- arbres: punts del tronc i de les branques, en coordenades del món
+ const aprop=(x,z,d,f)=>{const o=[];for(let j=Math.floor((z-d)/TC);j<=Math.floor((z+d)/TC);j++)for(let i=Math.floor((x-d)/TC);i<=Math.floor((x+d)/TC);i++)for(const t of cella(i,j).A){const e=Math.hypot(t.x-x,t.z-z);if(e<d&&(!f||f(t)))o.push([e,t])}return o.sort((a,b)=>a[0]-b[0])};
+ const mon=(t,p,o)=>{const x=p[0]*t.s,y=p[1]*t.s,z=p[2]*t.s,c=c_(t.rot),s=s_(t.rot);return o.set(t.x+c*x-s*z+t.lx*y,t.y+y,t.z+s*x+c*z+t.lz*y)};
+ const tronc=(t,h,an,o)=>{const g=F[t.a],u=Math.pow(clamp((h/t.s+.35)/g.H,0,1),1/1.35),c=g.eix(u),l=an-t.rot,q=g.ra(u,l);return mon(t,[c[0]+c_(l)*q,h/t.s,c[2]+s_(l)*q],o)};
+ const gros=t=>!t.j&&t.s>.6;
+ function branca(t,a,b){const L=F[t.a].br,o=[V(),V()];for(let n=0;n<14;n++){const q=L[r()*L.length|0],y=t.y+q[0][1]*t.s,dx=Math.hypot(q[1][0]-q[0][0],q[1][2]-q[0][2]),dy=Math.abs(q[1][1]-q[0][1]);if(y<t.y+a||y>t.y+b||dx*t.s<.12||dy>dx*.9)continue;const u=R(.45,.85);mon(t,q[0],o[0]);mon(t,q[1],o[1]);const p=o[0].clone().lerp(o[1],u);p.y+=lerp(q[2],q[3],u)*t.s*.9;return{p,yaw:Math.atan2(-(o[1].z-o[0].z),o[1].x-o[0].x)+PI/2*(r()<.5?1:-1),t}}return null}
+ const forav=(x,z,d)=>{const a=x-ex,b=z-ez,l=Math.hypot(a,b)||1;return l>d||(a*cfx+b*cfz)/l<.45};
+ // on neixen: més sovint cap on mira el caminant, però prou lluny perquè no es vegi
+ const rumb=ini=>ini||r()<.3?r()*6.283:Math.atan2(cfz,cfx)+R(-.95,.95);
+ // els models es reaprofiten: així no cal tornar-los a preparar a mitja passejada
+ const reserva={};let escalfa=[];const model=k=>{const m=(reserva[k]||[]).pop();if(!m)return nou(k);m.C.fill(0);m.S.fill(1);m.esc=m.esc0;return m};
+ const crea=(k,o)=>{const m=model(k=='cabirol'&&o.mascle?'mascle':k),a={k,m,p:V(),q:new THREE.Quaternion(),v:0,pas:r(),f:r()*9,mira:0,miraT:0,t:0,tic:0,crit:0,post:'',nou:true,...o};m.esc0??=m.esc;sc.add(m.o);L.push(a);return a};
+ const treu=a=>{a.m.o.removeFromParent();(reserva[a.m.k]||=[]).push(a.m);L.splice(L.indexOf(a),1)};
+ // orientació: endavant (dx,dy,dz) i amunt
+ const orienta=(a,dx,dy,dz,ux,uy,uz,k)=>{X.set(dx,dy,dz).normalize();Y.set(ux,uy,uz);Y.addScaledVector(X,-Y.dot(X)).normalize();Z.crossVectors(X,Y);Mx.makeBasis(X,Y,Z);Q.setFromRotationMatrix(Mx);a.nou?a.q.copy(Q):a.q.slerp(Q,k)};
+ const aTerra=(a,dt,b,k=10)=>{const c=c_(a.yaw),s=-s_(a.yaw),e=(macro(a.p.x+c*b,a.p.z+s*b)-macro(a.p.x-c*b,a.p.z-s*b))/(2*b);orienta(a,c,e*.85,s,0,1,0,Math.min(1,dt*k))};
+ const dir=(dx,dz)=>Math.atan2(-dz,dx);
+ const mirar=(a,dt,cap)=>{if(cap!==undefined)a.miraT=clamp(cap,-1.7,1.7);else if(r()<dt*.5)a.miraT=r()<.4?0:R(-1,1);a.mira+=(a.miraT-a.mira)*Math.min(1,dt*(a.k=='cabirol'?3:14))};
+ const capA=a=>da(a.yaw,dir(ex-a.p.x,ez-a.p.z)),dj=a=>Math.hypot(a.p.x-ex,a.p.z-ez);
+ const crida=(a,k)=>{if(so){const d=so.animal(k,a.p.x,a.p.y+.3,a.p.z);a.crit=d||0}};
+ // --- esquirol
+ const E={
+  neix(ini){for(let n=0;n<24;n++){const an=rumb(ini),d=ini?R(9,24):R(18,40),x=ex+c_(an)*d,z=ez+s_(an)*d;if(!ini&&!forav(x,z,25)||bio(x,z)[3]>.4)continue;const t=aprop(x,z,7,gros)[0];if(!t)continue;const a=crea('esquirol',{casa:t[1],yaw:r()*6.283,h:0,an:0});if(r()<.35){a.st='tronc';a.h=R(1.2,3);a.an=r()*6.283;a.am=-1;a.t=R(2,6)}else{a.st='terra';const q=t[1],b=r()*6.283,e=q.R+R(.8,3);a.p.set(q.x+c_(b)*e,0,q.z+s_(b)*e);a.y0=a.p.y=alt(a.p.x,a.p.z);a.post='seu';a.menja=1;a.t=R(2,6)}return a}},
+  frame(a,dt){const d=dj(a),por=per>1.3?13:per<.8?4.5:8;a.tic-=dt;
+   if(a.st=='terra'||a.st=='fuig'){if(d<por&&a.st=='terra'){const T=aprop(a.p.x,a.p.z,14,gros);let b=null,m=1e9;for(const[e,t]of T){const al=(t.x-a.p.x)*(ex-a.p.x)+(t.z-a.p.z)*(ez-a.p.z),q=e+(al>0?6*al/(e*d+.01):0);if(q<m){m=q;b=t}}if(b){a.casa=b;a.st='fuig';a.salt=null;so&&so.animal('frec',a.p.x,a.p.y,a.p.z)}}
+    if(a.salt){// un salt: parabòlic, d'un punt a l'altre
+     const s=a.salt;s.u+=dt/s.d;const u=Math.min(1,s.u);a.pas=u*.999;a.v=s.l/s.d;a.p.x=lerp(s.x0,s.x1,u);a.p.z=lerp(s.z0,s.z1,u);a.p.y=lerp(s.y0,s.y1,u)+4*u*(1-u)*s.h+.012;if(s.u>=1){a.salt=null;a.v=0;a.t=a.st=='fuig'?0:r()<.45?0:R(.15,1.1)}}
+    else if(a.st=='fuig'){const t=a.casa,dx=t.x-a.p.x,dz=t.z-a.p.z,e=Math.hypot(dx,dz)-t.R*1.25-.10;if(e<.14){a.st='tronc';a.h=.12;a.an=Math.atan2(a.p.z-t.z,a.p.x-t.x);a.am=1;a.corre=R(2,3.4);a.t=0;return}const l=Math.min(e,.75);E.salta(a,dx/(e+t.R),dz/(e+t.R),l,l/4.6,.09);a.post='corre'}
+    else if((a.t-=dt)<0){if(a.post=='seu'||r()<.75){const t=a.casa,far=Math.hypot(a.p.x-t.x,a.p.z-t.z)>5;if(a.post=='seu'||!a.obj||r()<.2)a.obj=far?dir(t.x-a.p.x,t.z-a.p.z)+R(-.5,.5):a.yaw+R(-1.1,1.1);let o=a.obj;for(const[e,q]of aprop(a.p.x,a.p.z,1.2))if(e<q.R+.5)o=dir(a.p.x-q.x,a.p.z-q.z)+R(-.6,.6);a.obj=o;const l=R(.18,.34);E.salta(a,c_(o),-s_(o),l,l/1.35,.055);a.post='salta'}else{a.post=r()<.6?'seu':'ensuma';a.menja=r()<.75;a.t=a.post=='seu'?R(3,8):R(.8,2);if(r()<.3)a.tic=.6}}
+    else if(a.post=='salta'||a.post=='corre')a.post='ensuma';
+    mirar(a,dt,a.post=='seu'&&d<por*1.6?capA(a):undefined);aTerra(a,dt,.12,16);if(a.st=='terra'&&!a.salt)a.p.y=alt(a.p.x,a.p.z)+.008}
+   else{const t=a.casa,op=Math.atan2(t.z-ez,t.x-ex);a.post='puja';a.t-=dt;const prop=d<por*1.25;let v=0;
+    if(a.corre>0){v=2.6;a.corre-=v*dt;if(a.corre<=0){a.t=R(1.5,4);a.tic=.7;if(r()<.6)crida(a,'esquirol')}}
+    else if(prop&&a.t<0){a.am=1;a.corre=R(1.2,2.8)}
+    else if(!prop&&a.t<0){if(r()<.35&&a.h>1){a.t=R(2,5);if(r()<.5)a.tic=.6}else{a.am=a.h>1?-1:a.am;a.baixa=R(.4,1.4);a.t=R(.6,2)+a.baixa/1.1}}
+    if(!(a.corre>0)&&a.baixa>0&&!prop){v=1.1*(s_(a.f+=dt*9)>-.3?1:0);a.baixa-=1.1*dt}
+    a.v=v;a.h+=v*a.am*dt;a.pas+=v*dt/.26;if(prop){const e=da(a.an,op+.5*s_(a.f*3));a.an+=clamp(e,-1,1)*Math.min(1,dt*2.2);if(Math.abs(e)>.25){a.pas+=dt*2;a.v=.3}}
+    if(a.am<0&&a.h<.12){a.st='terra';a.post='ensuma';a.salt=null;a.yaw=dir(c_(a.an),s_(a.an));a.p.x=t.x+c_(a.an)*(t.R*1.4+.16);a.p.z=t.z+s_(a.an)*(t.R*1.4+.16);a.p.y=alt(a.p.x,a.p.z);a.t=.4;a.obj=a.yaw;return}
+    if(a.h>11*t.s){a.mort=1;return}
+    tronc(t,a.h,a.an,a.p);const n=[c_(a.an),s_(a.an)],tw=prop&&!(a.corre>0)?clamp(da(a.an,op),-.6,.6):0;a.p.x+=n[0]*.006;a.p.z+=n[1]*.006;orienta(a,-n[1]*tw+t.lx,a.am,n[0]*tw+t.lz,n[0],0,n[1],Math.min(1,dt*9));mirar(a,dt)}},
+  salta(a,x,z,l,d,h){a.yaw=dir(x,z);const x1=a.p.x+x*l,z1=a.p.z+z*l;a.salt={u:0,d,l,h,x0:a.p.x,z0:a.p.z,y0:alt(a.p.x,a.p.z),x1,z1,y1:alt(x1,z1)}}};
+ // --- cabirols: un grup d'un a tres
+ const grup={};
+ const C={
+  neix(ini){for(let n=0;n<30;n++){const an=rumb(ini),d=ini?R(28,44):R(38,62),x=ex+c_(an)*d,z=ez+s_(an)*d;if(!ini&&!forav(x,z,50)||aprop(x,z,1.2)[0])continue;const n2=1+(r()*2.4|0);grup.st='tranquil';grup.t=0;const y=r()*6.283;for(let i=0;i<n2;i++){const b=r()*6.283,e=i?R(2.2,5):0,a=crea('cabirol',{mascle:i==1||n2==1&&r()<.4,yaw:y+R(-1,1),st:'menja',post:'menja',t:R(3,9),x0:x,z0:z,orella:i});a.p.set(x+c_(b)*e,0,z+s_(b)*e);a.p.y=alt(a.p.x,a.p.z);a.m.esc=(i==2?.80:1)*R(.95,1.04)}return 1}},
+  frame(a,dt){const d=dj(a),por=per>1.3?40:per<.8?12:24;
+   if(grup.st=='tranquil'&&d<por){grup.st='alerta';grup.t=R(1.6,3.2)}
+   if(grup.st!='tranquil'&&a.st!='fuig'&&a.st!='alerta'){a.st='alerta';a.ret=R(0,.35)}
+   if(grup.st=='fuig'&&a.st=='alerta'&&(a.ret-=dt)<0){a.st='fuig';a.dir=grup.dir+R(-.15,.15)}
+   let v=0;
+   if(a.st=='alerta'){a.post='alerta';mirar(a,dt,capA(a))}
+   else if(a.st=='fuig'){a.post='fuig';v=a.v+(8.2-a.v)*Math.min(1,dt*2.5);let o=a.dir;const fx=c_(a.yaw),fz=-s_(a.yaw);for(const[e,t]of aprop(a.p.x+fx*3,a.p.z+fz*3,4.2)){if(t.j==2)continue;const x=t.x-a.p.x,z=t.z-a.p.z,f=x*fx+z*fz,l=x*-fz+z*fx;if(f>-.3&&f<6.5&&Math.abs(l)<1.0+t.R)o+=(l>0?1:-1)*1.1*(1-f/7)}a.yaw+=clamp(da(a.yaw,o),-1,1)*Math.min(1,dt*5);mirar(a,dt,0);if(d>70)a.dir+=R(-.5,.5)*dt}
+   else{a.t-=dt;if(a.st=='menja'&&a.t<0){a.st='camina';a.t=R(1.5,4);const e=Math.hypot(a.p.x-a.x0,a.p.z-a.z0);a.dir=e>9?dir(a.x0-a.p.x,a.z0-a.p.z):a.yaw+R(-1,1)}else if(a.st=='camina'&&a.t<0){a.st=r()<.75?'menja':'mira';a.t=a.st=='menja'?R(4,12):R(1.5,4)}else if(a.st=='mira'&&a.t<0){a.st='menja';a.t=R(4,10)}
+    if(a.st=='camina'){a.post='cam';v=.75;for(const[e,t]of aprop(a.p.x+c_(a.yaw),a.p.z-s_(a.yaw),1.5))a.dir=dir(a.p.x-t.x,a.p.z-t.z)+.7;a.yaw+=clamp(da(a.yaw,a.dir),-1,1)*Math.min(1,dt*1.4)}else a.post=a.st=='menja'?'menja':'cam';mirar(a,dt)}
+   a.v+=(v-a.v)*Math.min(1,dt*4);a.p.x+=c_(a.yaw)*a.v*dt;a.p.z-=s_(a.yaw)*a.v*dt;const ab=a.pas%1;a.pas+=a.post=='fuig'?dt*(a.v/2.9+.4):a.v*dt/1.05;const bx=c_(a.yaw)*.28,bz=-s_(a.yaw)*.28,y=(alt(a.p.x+bx,a.p.z+bz)+alt(a.p.x-bx,a.p.z-bz))/2-.015;a.y0=a.nou?y:a.y0+(y-a.y0)*Math.min(1,dt*10);const sa=a.post=='fuig'?Math.max(0,s_((a.pas%1)*2*PI-.6))*.42*clamp(a.v/8):0;a.p.y=a.y0+sa;
+   if(a.post=='fuig'&&a.pas%1<ab&&d<45&&so)so.animal('corre',a.p.x,a.p.y,a.p.z,.9);aTerra(a,dt,.45,a.post=='fuig'?9:4)},
+  grup(dt){if(!L.some(a=>a.k=='cabirol'))return;if(grup.st=='alerta'&&(grup.t-=dt)<0){let m=null;for(const a of L)if(a.k=='cabirol'&&(!m||dj(a)<dj(m)))m=a;const por=per>1.3?40:per<.8?11:23;if(dj(m)<por){grup.st='fuig';grup.dir=dir(m.p.x-ex,m.p.z-ez)+R(-.5,.5);crida(m,'cabirol')}else{grup.st='tranquil';for(const a of L)if(a.k=='cabirol'){a.st='menja';a.t=R(3,8)}}}}};
+ // --- ocells
+ const vola=(a,p,yaw,t)=>{const A=a.p.clone(),B=p.clone(),d=A.distanceTo(B),g=a.k=='gaig';const n=V(-(B.z-A.z),0,B.x-A.x).normalize().multiplyScalar(R(-.18,.18)*d);a.vol={u:0,A,B,C:A.clone().lerp(B,.33).add(n).add(V(0,g?.06*d-.2:.10*d,0)),D:A.clone().lerp(B,.70).add(n.multiplyScalar(.6)).add(V(0,g?-.07*d:.02*d,0)),d:Math.max(.35,d/(g?7.5:d<4?3.6:6)),yaw,l:d};a.st='vola';a.arbre=t;a.ala=0};
+ const lliure=(A,B)=>{const dx=B.x-A.x,dz=B.z-A.z,l=Math.hypot(dx,dz);if(l<1)return true;let n=0;for(const[,t]of aprop((A.x+B.x)/2,(A.z+B.z)/2,l/2+1)){if(t.j)continue;const u=((t.x-A.x)*dx+(t.z-A.z)*dz)/(l*l);if(u<.04||u>.96)continue;if(Math.abs((t.x-A.x)*dz-(t.z-A.z)*dx)/l<t.R+.25)n++}return n==0};
+ const PEU={gaig:.059,mallerenga:.061*.47};
+ const posa=(a,b)=>{b.p.y+=PEU[a.k];return b};
+ function lloc(a,x,z,d0,d1,h0,h1,fug){for(let n=0;n<16;n++){const an=fug!==undefined?fug+R(-.9,.9):r()*6.283,d=R(d0,d1),T=aprop(x+c_(an)*d,z+s_(an)*d,3.5,t=>F[t.a].br.length>4&&(a.k=='mallerenga'||!t.j));if(!T.length)continue;const b=branca(T[r()*Math.min(3,T.length)|0][1],h0,h1);if(!b)continue;if(n<11&&!lliure(a.p,b.p)||fug!==undefined&&Math.hypot(b.p.x-ex,b.p.z-ez)<6)continue;return posa(a,b)}}
+ const O={
+  neix(k,ini){const g=k=='gaig',n=g?1:N.mallerenga;for(let q=0;q<20;q++){const an=rumb(ini),d=ini?g?R(14,26):R(7,14):g?R(24,45):R(16,32),x=ex+c_(an)*d,z=ez+s_(an)*d;if(!ini&&!forav(x,z,g?28:19))continue;const o={k,p:V(x,0,z)},H=g?[1.8,5]:[1,3.2],F0=[];for(let i=0;i<n;i++){const b=lloc(o,x,z,0,4,...H);if(b)F0.push(b)}if(F0.length<Math.max(1,n-2))continue;for(const b of F0){const a=crea(k,{st:'posat',obre:0,plega:0,ala:0,fre:0,puja:0,arbre:b.t,yaw:b.yaw,t:R(1,g?14:4),cx:x,cz:z,m2:0});a.p.copy(b.p)}O.cx=x;O.cz=z;O.ct=R(14,26);return 1}},
+  frame(a,dt){const g=a.k=='gaig',d=Math.hypot(a.p.x-ex,a.p.z-ez,(a.p.y-alt(a.p.x,a.p.z)-1.5)*.7),por=(g?11:3.6)*(per>1.3?1.6:per<.8?.6:1);a.tic-=dt;a.crit-=dt;a.t-=dt;
+   if(a.st=='vola'){const f=a.vol;f.u=Math.min(1,f.u+dt/f.d);const u=f.u,w=1-u,e=.001,bz=(u,o)=>{const w=1-u;return o.set(0,0,0).addScaledVector(f.A,w*w*w).addScaledVector(f.C,3*w*w*u).addScaledVector(f.D,3*w*u*u).addScaledVector(f.B,u*u*u)};bz(u,a.p);const n=V(),m=V();bz(Math.min(1,u+.02),n);bz(Math.max(0,u-.02),m);n.sub(m).normalize();
+    a.obre=Math.min(1,a.obre+dt*9);if(u>.965)a.obre=Math.max(0,1-(u-.965)*20);a.fre=sm(.80,.97,u);a.puja=n.y;const B=!g&&f.l>5&&(u*f.l*.9%1)>.55&&u<.75;a.plega+=((B?1:0)-a.plega)*Math.min(1,dt*22);if(!g&&B)a.p.y-=.05;a.ala+=dt*(g?a.fre>.3||u<.15?6.5:4.6:13);
+    if(n.lengthSq()>.1){const ya=dir(n.x,n.z);a.yaw=u>.93?a.yaw+da(a.yaw,f.yaw)*Math.min(1,dt*12):ya;orienta(a,c_(a.yaw),clamp(n.y,-.7,.7)*(1-a.fre),-s_(a.yaw),0,1,0,Math.min(1,dt*10))}
+    if(u>=1){a.st=f.terra?'terra':'posat';a.obre=0;a.fre=0;a.yaw=f.yaw;a.p.copy(f.B);a.t=g?R(7,22):R(.7,3.6);a.tic=.5}return}
+   a.obre=0;mirar(a,dt*(g?1:2));orienta(a,c_(a.yaw),0,-s_(a.yaw),0,1,0,Math.min(1,dt*12));if(r()<dt*.12)a.tic=.5;a.incl=a.incl||0;if(r()<dt*.6)a.incl=R(-.25,.25);
+   if(g){if(d<por){const b=lloc(a,a.p.x,a.p.z,14,34,2.5,7,Math.atan2(a.p.z-ez,a.p.x-ex));if(b){crida(a,'gaig');vola(a,b.p,b.yaw,b.t);return}}
+    if(a.st=='terra'){a.ajup+=(((a.f+U.uT.value*.55)%1<.35?1:0)-a.ajup)*Math.min(1,dt*9);if(a.t<0){a.ajup=0;const b=lloc(a,a.p.x,a.p.z,3,16,1.8,5);if(b)vola(a,b.p,b.yaw,b.t);else a.t=3}return}a.ajup=0;
+    if(a.t<0){const B=bio(a.p.x,a.p.z);if(r()<.30+.3*B[2]&&d>por*1.5){const an=r()*6.283,q=R(3,9),x=a.p.x+c_(an)*q,z=a.p.z+s_(an)*q;if(Math.hypot(x-ex,z-ez)>por*1.25&&!aprop(x,z,.8)[0]){const p=V(x,alt(x,z)+PEU.gaig,z);if(lliure(a.p,p)){vola(a,p,r()*6.283,null);a.vol.terra=1;return}}}const b=lloc(a,a.p.x,a.p.z,7,24,1.8,5.5);if(b){if(r()<.3)crida(a,'gaig');vola(a,b.p,b.yaw,b.t)}else a.t=4}}
+   else{const mou=d<por;if(mou||a.t<0){const f=mou?Math.atan2(a.p.z-ez,a.p.x-ex):undefined,lluny=Math.hypot(a.p.x-O.cx,a.p.z-O.cz)>5;let b=null;if(!mou&&!lluny&&r()<.6&&a.arbre){b=branca(a.arbre,1,3.3);if(b&&(b.p.distanceTo(a.p)>2.2||Math.hypot(b.p.x-ex,b.p.z-ez)<por))b=null;else if(b)posa(a,b)}if(!b)b=lluny&&!mou?lloc(a,O.cx,O.cz,0,3.5,1,3.3):lloc(a,a.p.x,a.p.z,mou?4:0,mou?10:3.5,1,3.3,f);if(b){vola(a,b.p,b.yaw,b.t);if(mou){O.cx=b.p.x;O.cz=b.p.z}}else a.t=1.5}}},
+  estol(dt){if((O.ct-=dt)>0)return;O.ct=R(12,26);const A=L.filter(a=>a.k=='mallerenga');if(!A.length)return;if(r()<.7)crida(A[r()*A.length|0],'mallerenga');for(let n=0;n<8;n++){const an=r()*6.283,q=R(6,12),x=O.cx+c_(an)*q,z=O.cz+s_(an)*q,d=Math.hypot(x-ex,z-ez);if(d<5||d>30||!aprop(x,z,3.5)[0])continue;O.cx=x;O.cz=z;break}}};
+ const NEIX={esquirol:E.neix,cabirol:C.neix,gaig:i=>O.neix('gaig',i),mallerenga:i=>O.neix('mallerenga',i)},LL={esquirol:62,cabirol:98,gaig:72,mallerenga:46},TE={esquirol:[6,16],cabirol:[20,45],gaig:[8,18],mallerenga:[8,16]};
+ const f3=V();
+ return{L,O,grup,*prepara(){for(const k of prepara()){const m=nou(k);m.esc0=m.esc;m.u.uM.value.makeScale(0,0,0);sc.add(m.o);escalfa.push(m);yield k}},tronc,aprop,crea,branca,crida,vola,
+  set so(s){so=s;if(s)s.lloc=k=>{const A=L.filter(a=>a.k==k&&!(a.crit>0));if(!A.length)return null;const a=A[r()*A.length|0];return{x:a.p.x,y:a.p.y+.2,z:a.p.z,fet:d=>a.crit=d}}},
+  neteja(){while(L.length)treu(L[0])},
+  // primers animals, abans d'entrar al bosc
+  comenca(x,z){this.neteja();ex=x;ez=z;for(const k in NEIX)for(let i=0;i<(k=='esquirol'||k=='gaig'?N[k]:1);i++)NEIX[k](true)||NEIX[k](true);for(const k in espera)espera[k]=R(1,4)},
+  frame(dt,e,cam){if(escalfa.length&&escalfa.fet){for(const m of escalfa){m.o.removeFromParent();(reserva[m.k]||=[]).push(m)}escalfa=[]}escalfa.fet=1;ex=e.x;ez=e.z;const v=Math.hypot(e.vx,e.vz);per=v>3.2?1.6:e.aj>.5?.6:1;cam.getWorldDirection(f3);const l=Math.hypot(f3.x,f3.z)||1;cfx=f3.x/l;cfz=f3.z/l;
+   for(const k in NEIX){const n=L.reduce((s,a)=>s+(a.k==k),0),m=k=='esquirol'||k=='gaig'?N[k]:1;if(n<m&&(espera[k]-=dt)<0){NEIX[k](false);espera[k]=R(...TE[k])}}
+   C.grup(dt);O.estol(dt);const T=U.uT.value,px=1/Math.tan(cam.fov*PI/360);let no=0;const OA=oA.array,OB=oB.array,sx=U.uSun.value.x/U.uSun.value.y,sz=U.uSun.value.z/U.uSun.value.y;
+   for(let i=L.length-1;i>=0;i--){const a=L[i],k=a.k,d=dj(a);if(d>LL[k]||a.mort){treu(a);continue}if(!a.fix)(k=='esquirol'?E:k=='cabirol'?C:O).frame(a,dt);
+    const dx=a.p.x-cam.position.x,dy=a.p.y-cam.position.y,dz=a.p.z-cam.position.z,b=dx*f3.x+dy*f3.y+dz*f3.z,D=Math.hypot(dx,dy,dz),vis=b>-a.m.r&&b>D*.25-a.m.r*1.5;a.m.o.visible=vis;
+    (POS[k]||POS.ocell)(a,T);const ra=k=='cabirol'?a.post=='fuig'?30:4.5:k=='esquirol'?a.v>.3?45:9:a.st=='vola'?60:16;if(vis||a.nou)a.m.ossos(a.nou?1:Math.min(1,dt*ra));a.nou=false;if(!vis)continue;
+    Mx.compose(a.p,a.q,X.setScalar(a.m.esc));a.m.u.uM.value.copy(Mx);a.m.capes(D/(k=='cabirol'?9:k=='esquirol'?3.6:2.6),1/px*.65);
+    const h=Math.max(0,a.p.y-alt(a.p.x,a.p.z)),g=k=='cabirol';if(no<NO&&h<(g?1:.5)&&d<30){const j=no*4,z=g?.52*a.m.esc:k=='esquirol'?.12:.07,hh=g?.62:.05;OA[j]=a.p.x-sx*hh*.35;OA[j+1]=a.p.z-sz*hh*.35;OA[j+2]=-a.yaw;OA[j+3]=z*1.25;OB[no*2]=z*(g?.62:.8);OB[no*2+1]=.55*(1-h/(g?1:.5));no++}}
+   oi.instanceCount=no;omO.visible=no>0;oA.needsUpdate=oB.needsUpdate=true}}}

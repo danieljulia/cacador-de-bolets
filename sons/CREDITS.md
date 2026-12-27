@@ -18,3 +18,5 @@ Sons de Freesound, tots amb llicència CC0 1.0 (domini públic):
 - «Wicker Basket Sound», JenFarrow — https://freesound.org/s/514103/
 - «Basket Creak», sheepfilms — https://freesound.org/s/202965/
 - «Animal footsteps on dry leaves», melle_teich — https://freesound.org/s/628400/
+- «mallerenga-carbonera DM.wav», UrbanSoundBcn — https://freesound.org/s/384524/
+- «Great Tit (Parus major) Birdsong», GirlWithSoundRecorder — https://freesound.org/s/849566/

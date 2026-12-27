@@ -13,6 +13,7 @@ Joc 3D en primera persona, al navegador: passeja per un bosc infinit i omple el 
 - **Tres nivells:** al fàcil hi ha pistes amb la direcció i la distància dels bolets.
 - **Cada bolet, al seu hàbitat:** pinedes, avetoses, rouredes, clarianes i prats. N'hi ha que surten sols i n'hi ha que surten en grup.
 - **Cada espècie té una fitxa** amb foto, dades i una nota del 0 al 10.
+- **Animals:** esquirols, cabirols, gaigs i mallerengues carboneres. Si corres, fugen de lluny; si t'ajups, t'hi pots acostar més.
 
 | Tecla | Què fa |
 |---|---|
@@ -48,7 +49,7 @@ Cada canvi a `main` es publica sol a GitHub Pages.
 
 ## Com està fet
 
-Amb [three.js](https://threejs.org) i [esbuild](https://esbuild.github.io). Els arbres, el terreny, el cel i els bolets es generen amb codi, sense models 3D.
+Amb [three.js](https://threejs.org) i [esbuild](https://esbuild.github.io). Els arbres, el terreny, el cel, els bolets i els animals es generen amb codi, sense models 3D.
 
 | Fitxer | Contingut |
 |---|---|
@@ -57,6 +58,7 @@ Amb [three.js](https://threejs.org) i [esbuild](https://esbuild.github.io). Els 
 | `src/terra.js` | Terra, molsa i sotabosc |
 | `src/arbres.js` | Arbres, roques i troncs |
 | `src/bolets.js`, `src/models.js` | Models dels bolets |
+| `src/animals.js`, `src/fauna.js` | Models dels animals i com es comporten |
 | `src/especies.js` | Fitxa de cada espècie |
 | `src/cel.js`, `src/llum.js`, `src/post.js` | Cel, llum, ombres i acabat de la imatge |
 | `src/mans.js` | Mans, navalla i cistell |
