@@ -13,6 +13,7 @@ Joc 3D en primera persona, al navegador: passeja per un bosc infinit i omple el 
 - **Tres nivells:** al fàcil hi ha pistes amb la direcció i la distància dels bolets.
 - **Cada bolet, al seu hàbitat:** pinedes, avetoses, rouredes, clarianes i prats. N'hi ha que surten sols i n'hi ha que surten en grup.
 - **Cada espècie té una fitxa** amb foto, dades i una nota del 0 al 10.
+- **Càmera:** botó dret del ratolí o la Z per apuntar, la roda per al zoom i clic per fer la foto. Al mòbil, el botó de la càmera. Les fotos es guarden en una galeria dins del navegador (G), sense enviar res enlloc, i es poden baixar o compartir.
 - **Temps:** de vegades el cel es tapa i es posa a ploure. Per triar-lo: `?temps=sol`, `?temps=tapat` o `?temps=pluja`.
 - **Animals:** esquirols, cabirols, gaigs i mallerengues carboneres. Si corres, fugen de lluny; si t'ajups i t'estàs quiet, s'acosten.
 
@@ -62,6 +63,7 @@ Amb [three.js](https://threejs.org) i [esbuild](https://esbuild.github.io). Els 
 | `src/animals.js`, `src/fauna.js` | Models dels animals i com es comporten |
 | `src/especies.js` | Fitxa de cada espècie |
 | `src/cel.js`, `src/llum.js`, `src/post.js` | Cel, llum, ombres i acabat de la imatge |
+| `src/fotos.js` | Càmera i galeria |
 | `src/temps.js` | Sol, cel tapat i pluja |
 | `src/mans.js`, `src/ma.js` | Mans, navalla i cistell |
 | `src/mapa.js` | Mapa del bosc |

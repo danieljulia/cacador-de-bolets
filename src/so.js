@@ -27,6 +27,8 @@ export class So{constructor(){const A=this.a=new(window.AudioContext||window.web
   if(baies>.3)this.toca('frec',.22*baies*(m==1?1.5:1)*R(.7,1.1),R(1,1.25),{pan:-c*.2,w:.05});if(r()<.022)this.toca(r()<.5?'branca':'branca2',R(.10,.25),R(.85,1.2),o)}
  talla(d){this.toca('talla',.42,R(1.0,1.15)*(d<3?1.18:d>8?.92:1),{pan:.1});this.toca('frec',.12,1.2,{pan:-.2})}
  cau(g){this.toca('cau',clamp(.18+g*.006,.18,.55),g>40?.9:R(1,1.15),{pan:.3});if(r()<.5)this.toca('cistell',.12,R(.95,1.05),{pan:.35})}
+ // obturador: dos cops secs, fets amb codi
+ foto(){if(this.muted)return;const A=this.a,S=A.sampleRate,b=this.ob||=(()=>{const b=A.createBuffer(1,S*.16|0,S),d=b.getChannelData(0);for(const[t,v,q]of[[0,.5,.006],[.012,.25,.004],[.085,.4,.008]]){let y=0;for(let i=0;i<S*.05;i++){y+=((r()*2-1)-y)*.55;d[(t*S|0)+i]+=v*y*Math.exp(-i/(S*q))}}return b})(),s=A.createBufferSource(),g=A.createGain();s.buffer=b;g.gain.value=.6;s.connect(g).connect(this.out);s.start()}
  cistell(){this.toca('cistell',.40,1,{pan:.1})}
  fase(f){if(f=='fitxa')this.toca('frec',.10,1.3)}
  mut(m){this.muted=m;this.out.gain.setTargetAtTime(m?0:1,this.a.currentTime,.15)}}
