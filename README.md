@@ -68,3 +68,7 @@ Els scripts `tex/fes.mjs` i `sons/fes.mjs` van generar les textures i els sons. 
 - **Sons:** gravacions de Freesound amb llicència CC0. Autors i enllaços a [sons/CREDITS.md](sons/CREDITS.md).
 - **Fotos de les fitxes:** Wikimedia Commons, cadascuna amb la seva llicència. Autors i enllaços a [tex/CREDITS.md](tex/CREDITS.md).
 - **Textos de les fitxes:** resumits de la [Viquipèdia](https://ca.wikipedia.org), CC BY-SA 4.0.
+
+## Llicència
+
+El codi té [llicència MIT](LICENSE). Les fotos, els sons i els textos de les fitxes no hi entren: cadascun té la llicència indicada als crèdits.
