@@ -2,7 +2,7 @@
 
 Joc 3D en primera persona, al navegador: passeja per un bosc infinit i omple el cistell amb 5 kg de bolets. N'hi ha de deu espècies, i dues són tòxiques.
 
-**[Juga-hi](https://danieljulia.github.io/cacador-de-bolets/)**, a l'ordinador o al mòbil. També és a [pimpampum.info/bolets](https://pimpampum.info/bolets/).
+**[Juga-hi](https://danieljulia.github.io/cacador-de-bolets/)**, a l'ordinador o al mòbil.
 
 [![Reigs bords al peu d'un arbre, amb el títol «Caçador de bolets»](public/compartir-2.jpg)](https://danieljulia.github.io/cacador-de-bolets/)
 
@@ -41,6 +41,8 @@ npm run build
 ```
 
 El resultat és `dist/index.html`, un sol fitxer que s'obre directament al navegador. Només les lletres es carreguen de Google Fonts.
+
+Per publicar-lo en un altre web, indica'n l'adreça perquè surti bé en compartir-lo: `WEB=https://exemple.cat/bolets/ npm run build`.
 
 Cada canvi a `main` es publica sol a GitHub Pages.
 
