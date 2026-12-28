@@ -97,8 +97,21 @@ PELL.mallerenga={ll:PELL.gaig.ll,cel:.0022,capes:[6,4,2],c:`vec3 pell(vec3 r,vec
   // franja negra del pit, cap negre i galtes blanques
   k=mix(k,ne,smoothstep(.0100,.0065,az+.0045*smoothstep(.02,-.05,r.x))*smoothstep(-.1,-.35,n.y)*step(-.075,r.x));
   if(r.x>.030){vec3 h=vec3(r.x-CX,r.y-CY,az);float cap=smoothstep(-.036,-.028,h.x+h.y*.55);k=mix(k,mix(k,vec3(.62,.66,.30),.8),smoothstep(-.046,-.036,h.x+h.y*.6)*step(.0,h.y+.012));k=mix(k,ne,cap);float g=length(vec2((h.x-.001+h.y*.25)*.74,(h.y+.0080)*1.10));k=mix(k,vec3(.86,.87,.84),smoothstep(.0172,.0155,g)*smoothstep(.007,.012,az));float e=distance(vec3(r.xy,az),vec3(OX,OY,OZ));if(e<OR*1.1){k=vec3(.006);br=1.8;}}return k;}`};
-const OC={gaig:{cap:.0265,cx:.082,cy:.036,cos:1,bec:{l:.027,g:.86},cua:.135,ull:.0047},mallerenga:{cap:.0330,cx:.066,cy:.036,cos:1.02,bec:{l:.019,g:.80},cua:.105,ull:.0062}};
-const DEF={cabirol:{os:OSC,fes:()=>cabirol(false),r:1.3},mascle:{os:OSC,fes:()=>cabirol(true),pell:'cabirol',r:1.4},esquirol:{os:OSE,fes:esquirol,r:.35},gaig:{os:OSO,fes:()=>ocell(OC.gaig),r:.35},mallerenga:{os:OSO,fes:()=>ocell(OC.mallerenga),r:.2,esc:.47}};
+PELL.picot={ll:PELL.gaig.ll,cel:.0019,capes:[7,5,3],c:`vec3 pell(vec3 r,vec3 n,float tag,vec2 u,out float br){br=0.;float az=abs(r.z);vec3 bl=vec3(.80,.77,.69),ne=vec3(.013,.014,.018),bu=vec3(.62,.53,.41);if(tag>9.5)return vec3(.13,.125,.12);
+  if(tag>7.5){float ma=step(8.5,tag),v=u.y,f=u.x*(ma>.5?9.:8.),ff=fract(f);vec3 k=ne;k=mix(k,bl,smoothstep(.55,.66,fract(v*5.5+.2))*smoothstep(.95,.86,fract(v*5.5+.2))*step(.30,v)*smoothstep(.12,.22,abs(ff-.5)));k=mix(k,bl,(1.-ma)*smoothstep(.50,.40,u.x)*smoothstep(.10,.16,v)*smoothstep(.40,.34,v));return k;}
+  if(tag>6.5){float o=abs(tag-7.035);return mix(ne,mix(bl,ne,smoothstep(.55,.62,fract(u.x*5.))*step(u.x,.9)),step(.022,o));}if(tag>5.5){br=.35;return vec3(.060,.060,.066);}
+  vec3 k=mix(bu,ne,smoothstep(-.001,.009,r.y+n.y*.004));k=mix(k,vec3(.60,.020,.018),smoothstep(-.040,-.056,r.x)*smoothstep(.006,-.004,r.y));
+  float wi=smoothstep(.0285,.0305,az)*step(r.x,.042)*step(-.006,r.y);wi=max(wi,step(r.x,-.050)*step(.0025,r.y)*smoothstep(.0080,.0100,az));if(wi>.01){vec3 w=ne;float q=fract((r.x+r.y*.35)*62.);w=mix(w,bl,smoothstep(.60,.70,q)*smoothstep(1.,.92,q)*smoothstep(-.028,-.036,r.x)*smoothstep(.30,.42,fract(r.y*150.)));k=mix(k,w,wi);}
+  // taca blanca de l'espatlla
+  k=mix(k,bl,smoothstep(1.06,.92,length(vec2((r.x+.004)/.034,(r.y-.0165-(r.x+.004)*.10)/.0078)))*smoothstep(.012,.018,az));
+  if(r.x>.040){vec3 h=vec3(r.x-CX,r.y-CY,az);float ga=smoothstep(.0045,.0025,h.y+.10*h.x)*step(-.030,h.x);k=mix(k,ne,step(-.034,h.x)*smoothstep(.0,.004,h.y)*(1.-ga));k=mix(k,bl,ga*smoothstep(-.020,-.012,h.y));k=mix(k,mix(bu,bl,.4),smoothstep(-.013,-.018,h.y));
+   // bigotera negra del bec al clatell, i cua de la bigotera cap al pit
+   float mo=smoothstep(.0036,.0022,abs(h.y+.0125+.10*h.x))*step(-.021,h.x)*smoothstep(.006,.010,az);mo=max(mo,smoothstep(.0044,.0030,abs(h.x+.0185+h.y*.25))*smoothstep(-.034,-.028,h.y)*smoothstep(.006,.002,h.y));k=mix(k,ne,mo);
+   k=mix(k,bl,smoothstep(.0085,.0065,length(vec2((h.x+.0285)*.8,h.y+.004)))*smoothstep(.011,.015,az));
+   k=mix(k,vec3(.68,.022,.018),smoothstep(-.0125,-.0155,h.x)*smoothstep(-.0275,-.0245,h.x)*smoothstep(.000,.004,h.y)*smoothstep(.0205,.017,az));k=mix(k,bu,smoothstep(.0185,.0215,h.x)*smoothstep(-.004,.0,h.y));
+   float e=distance(vec3(r.xy,az),vec3(OX,OY,OZ));k=mix(k,bl,smoothstep(OR*1.75,OR*1.45,e)*step(h.y,.004));if(e<OR*1.12){k=mix(vec3(.10,.022,.012),vec3(.005),smoothstep(OR*1.02,OR*.90,length(r.xy-vec2(OX,OY))*1.2));br=1.6;}}return k;}`};
+const OC={picot:{cap:.0262,cx:.080,cy:.032,cos:.95,bec:{l:.036,g:.92},cua:.108,ull:.0050},gaig:{cap:.0265,cx:.082,cy:.036,cos:1,bec:{l:.027,g:.86},cua:.135,ull:.0047},mallerenga:{cap:.0330,cx:.066,cy:.036,cos:1.02,bec:{l:.019,g:.80},cua:.105,ull:.0062}};
+const DEF={cabirol:{os:OSC,fes:()=>cabirol(false),r:1.3},mascle:{os:OSC,fes:()=>cabirol(true),pell:'cabirol',r:1.4},esquirol:{os:OSE,fes:esquirol,r:.35},gaig:{os:OSO,fes:()=>ocell(OC.gaig),r:.35},mallerenga:{os:OSO,fes:()=>ocell(OC.mallerenga),r:.2,esc:.47},picot:{os:OSO,fes:()=>ocell(OC.picot),r:.3,esc:.70}};
 const G={};
 const subst=(s,k)=>{const q=OC[k];if(!q)return s;const f=x=>x.toFixed(5);return s.replace(/\bOX\b/g,f(q.cx+.012)).replace(/\bOY\b/g,f(q.cy+.004)).replace(/\bOZ\b/g,f(q.cap*.80)).replace(/\bOR\b/g,f(q.ull)).replace(/\bCX\b/g,f(q.cx)).replace(/\bCY\b/g,f(q.cy))};
 const VS=k=>`attribute float tag;attribute vec3 bI,bW;uniform mat4 uB[${NB}],uM;uniform float uNc,uE,uObe;varying vec3 vP,vN,vR,vRn;varying float vH;varying vec3 vT;${subst(PELL[k].ll,k)}

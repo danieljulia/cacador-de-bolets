@@ -15,7 +15,7 @@ Joc 3D en primera persona, al navegador: passeja per un bosc infinit i omple el 
 - **Cada espècie té una fitxa** amb foto, dades i una nota del 0 al 10.
 - **Càmera:** botó dret del ratolí o la Z per apuntar, la roda per al zoom i clic per fer la foto. Al mòbil, el botó de la càmera. Les fotos es guarden en una galeria dins del navegador (G), sense enviar res enlloc, i es poden baixar o compartir.
 - **Temps:** de vegades el cel es tapa i es posa a ploure. Per triar-lo: `?temps=sol`, `?temps=tapat` o `?temps=pluja`.
-- **Animals:** esquirols, cabirols, gaigs i mallerengues carboneres. Si corres, fugen de lluny; si t'ajups i t'estàs quiet, s'acosten.
+- **Animals:** esquirols, cabirols, gaigs, mallerengues carboneres i picots garsers grossos, que repiquen als troncs. Si corres, fugen de lluny; si t'ajups i t'estàs quiet, s'acosten.
 
 | Tecla | Què fa |
 |---|---|
