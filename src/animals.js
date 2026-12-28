@@ -31,6 +31,8 @@ const OSE=[[-1,-.045,.05,0],[0,.0,.055,0],[1,.066,.072,0]];
 for(const s of[1,-1]){const n=OSE.length;OSE.push([1,.045,.048,.022*s],[n,.034,.026,.027*s])}for(const s of[1,-1]){const n=OSE.length;OSE.push([0,-.05,.046,.024*s],[n,-.020,.027,.036*s],[n+1,-.056,.012,.033*s])}
 for(let i=0;i<5;i++)OSE.push([i?12+i:0,-.082-.037*i,.052,0]);
 const OSO=[[-1,0,0,0],[0,.055,.018,0],[0,-.085,.008,0],[0,.02,.01,0],[0,.03,.018,.026],[4,.02,.02,.13],[0,.03,.018,-.026],[6,.02,.02,-.13],[0,-.008,-.028,0],[1,.098,.028,0]];
+// el picot té un os més, el cap, perquè el coll faci una corba suau quan pica
+const OSP=[...OSO.slice(0,9),[1,.070,.027,0],[9,.098,.028,0]];
 function cabirol(mascle){const m=new Malla,Q=[.86,.86,1.22];const z=[0,0,1];
  const L=[V(0,[-.36,.605,0],.112,[-.16,.585,0],.128,.05,z,1.22),V(0,[-.16,.585,0],.128,[.10,.575,0],.138,.05,z,1.25),V(0,[.10,.575,0],.138,[.24,.60,0],.108,.05,z,1.2),V(0,[-.36,.61,0],.112,[-.44,.60,0],.07,.05,z,1.05),V(1,[.22,.61,0],.098,[.365,.80,0],.062,.06,z,1.15),V(2,[.365,.80,0],.060,[.425,.94,0],.050,.04,z,1.05),
   V(3,[.435,.985,0],.054,[.49,.975,0],.046,.03),V(3,[.49,.970,0],.043,[.585,.935,0],.026,.03,z,1.05),V(3,[.585,.934,0],.025,[.600,.929,0],.0185,.02),
@@ -53,10 +55,10 @@ function esquirol(){const m=new Malla,z=[0,0,1];
  for(const s of[1,-1]){for(let i=0;i<7;i++){const a=(i-3)*.0011;m.tub([[.066+a*.6,.111,(.0150+a*.3)*s,.0011,2],[.063+a*1.6,.128,(.0185+a*.8)*s,.0009,2],[.058+a*3,.140+.0015*(i%3),(.0215+a)*s,.0002,2]],4,4)}for(let i=0;i<4;i++)m.tub([[.104,.0705+.001*i,.006*s,.00022,2],[.107-.004*i,.073+.004*i,.020*s,.00018,2],[.100-.005*i,.072+.007*i,.034*s,.00006,2]],5,3)}
  return m.geo()}
 // ocells: el gaig en mida real; la mallerenga té el cap més gros i la cua més curta
-function ocell(q){const m=new Malla,z=[0,0,1],{cap,cx,cy,cos,bec,cua,ull}=q,L=[V(0,[.018,-.004,0],.040*cos,[-.045,-.004,0],.032*cos,.02),V(0,[-.045,-.002,0],.031*cos,[-.095,.008,0],.013,.02),V(1,[.040,.012,0],.033*cos,[cx-.008,cy-.006,0],cap*.86,.025),V(1,[cx-.004,cy,0],cap,[cx+.008,cy-.002,0],cap*.86,.012),
-  ...mir([V(1,[cx+.012,cy+.004,cap*.80],ull,[cx+.0121,cy+.004,cap*.80],ull,.002),V(3,[.026,.010,.030*cos],.017,[-.040,.010,.029*cos],.0165,.008,z,2.0),V(3,[-.040,.010,.029*cos],.0165,[-.128,.010,.009],.0065,.008,z,1.8),V(8,[-.014,-.022,.013],.0125,[-.010,-.040,.013],.0055,.012)])];
+function ocell(q){const m=new Malla,z=[0,0,1],{cap,cx,cy,cos,bec,cua,ull,c1=1,c2=9}=q,L=[V(0,[.018,-.004,0],.040*cos,[-.045,-.004,0],.032*cos,.02),V(0,[-.045,-.002,0],.031*cos,[-.095,.008,0],.013,.02),V(1,[.040,.012,0],.033*cos,[cx-.008,cy-.006,0],cap*.86,.025),V(c1,[cx-.004,cy,0],cap,[cx+.008,cy-.002,0],cap*.86,.012),
+  ...mir([V(c1,[cx+.012,cy+.004,cap*.80],ull,[cx+.0121,cy+.004,cap*.80],ull,.002),V(3,[.026,.010,.030*cos],.017,[-.040,.010,.029*cos],.0165,.008,z,2.0),V(3,[-.040,.010,.029*cos],.0165,[-.128,.010,.009],.0065,.008,z,1.8),V(8,[-.014,-.022,.013],.0125,[-.010,-.040,.013],.0055,.012)])];
  m.cos(L,TACT?.0062:.0046);
- const b=cx+cap*.80;m.tub([[b-.008,cy+.0005,0,.0098*bec.g,1],[b+.004,cy,0,.0080*bec.g,1],[b+.004+bec.l*.6,cy-.001,0,.0052*bec.g,1],[b+.004+bec.l,cy-.004,0,.0007,1]],6,9);m.tub([[b-.006,cy-.004,0,.0072*bec.g,9],[b+.003+bec.l*.5,cy-.0048,0,.0045*bec.g,9],[b+.002+bec.l*.90,cy-.0050,0,.0006,9]],6,8);
+ const b=cx+cap*.80;m.tub([[b-.008,cy+.0005,0,.0098*bec.g,c1],[b+.004,cy,0,.0080*bec.g,c1],[b+.004+bec.l*.6,cy-.001,0,.0052*bec.g,c1],[b+.004+bec.l,cy-.004,0,.0007,c1]],6,9);m.tub([[b-.006,cy-.004,0,.0072*bec.g,c2],[b+.003+bec.l*.5,cy-.0048,0,.0045*bec.g,c2],[b+.002+bec.l*.90,cy-.0050,0,.0006,c2]],6,8);
  // cua: plomes en ventall
  for(let i=0;i<8;i++){const k=(i-3.5)/3.5;m.lam((u,v)=>[-.080-cua*u*(1-.05*k*k),.010-.0008*Math.abs(i-3.5)-.010*k*k*u*.4,(k*(.010+.016*u)+(v-.5)*(.009+.006*u)*(u>.93?1-(u-.93)*9:1))],2,7+i*.01,5,2)}
  // ales obertes: braç (secundàries) i mà (primàries)
@@ -110,8 +112,8 @@ PELL.picot={ll:PELL.gaig.ll,cel:.0019,capes:[7,5,3],c:`vec3 pell(vec3 r,vec3 n,f
    k=mix(k,bl,smoothstep(.0085,.0065,length(vec2((h.x+.0285)*.8,h.y+.004)))*smoothstep(.011,.015,az));
    k=mix(k,vec3(.68,.022,.018),smoothstep(-.0125,-.0155,h.x)*smoothstep(-.0275,-.0245,h.x)*smoothstep(.000,.004,h.y)*smoothstep(.0205,.017,az));k=mix(k,bu,smoothstep(.0185,.0215,h.x)*smoothstep(-.004,.0,h.y));
    float e=distance(vec3(r.xy,az),vec3(OX,OY,OZ));k=mix(k,bl,smoothstep(OR*1.75,OR*1.45,e)*step(h.y,.004));if(e<OR*1.12){k=mix(vec3(.10,.022,.012),vec3(.005),smoothstep(OR*1.02,OR*.90,length(r.xy-vec2(OX,OY))*1.2));br=1.6;}}return k;}`};
-const OC={picot:{cap:.0262,cx:.080,cy:.032,cos:.95,bec:{l:.036,g:.92},cua:.108,ull:.0050},gaig:{cap:.0265,cx:.082,cy:.036,cos:1,bec:{l:.027,g:.86},cua:.135,ull:.0047},mallerenga:{cap:.0330,cx:.066,cy:.036,cos:1.02,bec:{l:.019,g:.80},cua:.105,ull:.0062}};
-const DEF={cabirol:{os:OSC,fes:()=>cabirol(false),r:1.3},mascle:{os:OSC,fes:()=>cabirol(true),pell:'cabirol',r:1.4},esquirol:{os:OSE,fes:esquirol,r:.35},gaig:{os:OSO,fes:()=>ocell(OC.gaig),r:.35},mallerenga:{os:OSO,fes:()=>ocell(OC.mallerenga),r:.2,esc:.47},picot:{os:OSO,fes:()=>ocell(OC.picot),r:.3,esc:.70}};
+const OC={picot:{c1:9,c2:10,cap:.0262,cx:.080,cy:.032,cos:.95,bec:{l:.036,g:.92},cua:.108,ull:.0050},gaig:{cap:.0265,cx:.082,cy:.036,cos:1,bec:{l:.027,g:.86},cua:.135,ull:.0047},mallerenga:{cap:.0330,cx:.066,cy:.036,cos:1.02,bec:{l:.019,g:.80},cua:.105,ull:.0062}};
+const DEF={cabirol:{os:OSC,fes:()=>cabirol(false),r:1.3},mascle:{os:OSC,fes:()=>cabirol(true),pell:'cabirol',r:1.4},esquirol:{os:OSE,fes:esquirol,r:.35},gaig:{os:OSO,fes:()=>ocell(OC.gaig),r:.35},mallerenga:{os:OSO,fes:()=>ocell(OC.mallerenga),r:.2,esc:.47},picot:{os:OSP,fes:()=>ocell(OC.picot),r:.3,esc:.70}};
 const G={};
 const subst=(s,k)=>{const q=OC[k];if(!q)return s;const f=x=>x.toFixed(5);return s.replace(/\bOX\b/g,f(q.cx+.012)).replace(/\bOY\b/g,f(q.cy+.004)).replace(/\bOZ\b/g,f(q.cap*.80)).replace(/\bOR\b/g,f(q.ull)).replace(/\bCX\b/g,f(q.cx)).replace(/\bCY\b/g,f(q.cy))};
 const VS=k=>`attribute float tag;attribute vec3 bI,bW;uniform mat4 uB[${NB}],uM;uniform float uNc,uE,uObe;varying vec3 vP,vN,vR,vRn;varying float vH;varying vec3 vT;${subst(PELL[k].ll,k)}

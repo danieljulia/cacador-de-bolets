@@ -24,8 +24,9 @@ const POS={
   if(o>.5){const k=a.plega,w=a.ala*2*PI,u=c_(w)*(g?.85:.95)*(1-k),d=c_(w-.9)*(g?.55:.6)*(1-k);const sw=.25*Math.max(0,s_(w))*(1-k)+k*1.25;P(a,4,-(u*.9+.12),sw*.8,0);P(a,6,u*.9+.12,-sw*.8,0);P(a,5,-d,sw*.9,0);P(a,7,d,-sw*.9,0);P(a,1,0,0,-a.puja*.5);P(a,2,0,0,-a.fre*.5);P(a,8,0,0,-1.25+a.fre*1.5);P(a,0,0,0,a.fre*.65);return}
   const i=a.ajup||0,b=(g?.42:.50)-i*.75;P(a,0,0,0,b);P(a,8,0,0,-b);P(a,2,0,0,(g?-.10:-.06)+(a.tic>0?s_(a.tic*22)*.16:0));P(a,1,(a.incl||0),a.mira,-b*.75+(a.crit>0?.25:0)+i*-.35);P(a,9,0,0,a.crit>0?-.30-.15*s_(t*26):0)}};
 // picot al tronc: dret, recolzat amb la cua; a.cop va de 0 (bec a l'escorça) a 1 (cap enrere)
-POS.picot=(a,t)=>{POS.ocell(a,t);if(a.st=='vola')return;zero(a);const c=a.cop??1,s=a.salt>0?s_(a.salt*PI):0,pi=a.post=='pica'||a.post=='busca';P(a,0,0,0,.30+.10*s+(pi?.03*c:0));P(a,8,0,0,-.30+.45-.5*s);P(a,2,0,0,.16-.2*s);
- if(pi)P(a,1,a.post=='busca'?a.incl:0,a.post=='busca'?a.mira*.25:0,-1.62+(a.post=='pica'?.42:.85)*c);else P(a,1,a.incl*.5,a.mira*.9,-.62+(a.tic>0?s_(a.tic*20)*.15:0))};
+POS.picot=(a,t)=>{POS.ocell(a,t);if(a.st=='vola')return;zero(a);const c=a.cop??1,s=a.salt>0?s_(a.salt*PI):0,pi=a.post=='pica'||a.post=='busca',b=pi?.02+(a.post=='pica'?.10:.16)*c:.16+.10*s;P(a,0,0,0,b);P(a,8,0,0,.42-b-.5*s);P(a,2,0,0,.44-b-.2*s);
+ // recte cap a l'escorça: el cos es tira enrere i el bec hi va perpendicular, sense girar el coll de costat
+ if(pi){const q=-1.50-b+(a.post=='pica'?.14:.30)*c;P(a,1,0,0,q*.46);P(a,9,0,0,q*.54)}else{P(a,1,a.incl*.2,a.mira*.4,-.24);P(a,9,a.incl*.3,a.mira*.5,-.26+(a.tic>0?s_(a.tic*20)*.15:0))}};
 // instant de cada cop (segons) a les cinc gravacions de repicó, tretes del mateix so
 const COPS=[[.088,.154,.214,.274,.33,.386,.44,.49,.538,.582,.624],[.09,.154,.214,.272,.33,.384,.434,.482,.526,.578],[.084,.15,.214,.274,.33,.384,.434,.482,.524,.58],[.068,.134,.194,.252,.308,.362,.414,.462,.506,.55],[.072,.138,.196,.268,.312,.364,.416,.466,.514,.556,.6]];
 export function fesFauna(sc,arb){let so=null;const L=[],F=arb.forma,N=TACT?{esquirol:1,cabirol:1,gaig:1,mallerenga:3,picot:1}:{esquirol:2,cabirol:1,gaig:2,mallerenga:5,picot:1};
@@ -125,7 +126,7 @@ export function fesFauna(sc,arb){let so=null;const L=[],F=arb.forma,N=TACT?{esqu
    if(d<por&&K.marxa(a,true))return;
    if(a.post=='pica'){// el bec toca just quan sona cada cop
     a.tp+=dt;const C=a.cops,n=C.length;let i=0;while(i<n&&C[i]<=a.tp)i++;if(i==n&&a.tp>C[n-1]+.12){a.post='quiet';a.cop=1;a.reps--;a.t=a.reps>0?R(1.6,4.5):R(1.5,4)}else{const t0=i?C[i-1]:C[0]-.09,t1=i<n?C[i]:C[n-1]+.12;a.cop=i<n?s_(PI*clamp((a.tp-t0)/(t1-t0)))*(i?1:.8):clamp((a.tp-t0)/(t1-t0))}}
-   else if(a.post=='busca'){a.tp+=dt;const T=a.per,u=a.tp/T;a.cop=u<.72?sm(0,.6,u):1-sm(.72,1,u);if(u>=1){a.tp=0;a.per=R(.24,.6);if(so&&d<30)so.toc(a.p.x,a.p.y,a.p.z,R(.5,1));if(r()<.35)a.incl=R(-.5,.5);if(--a.n<0){a.post='quiet';a.cop=1;a.t=R(.5,2)}}}
+   else if(a.post=='busca'){a.tp+=dt;const T=a.per,u=a.tp/T;a.cop=u<.72?sm(0,.6,u):1-sm(.72,1,u);if(u>=1){a.tp=0;a.per=R(.24,.6);if(so&&d<30)so.toc(a.p.x,a.p.y,a.p.z,R(.5,1));if(--a.n<0){a.post='quiet';a.cop=1;a.t=R(.5,2)}}}
    else if(a.salt>0){const u=Math.min(dt/.17,a.salt);a.salt-=u;a.h+=a.dh*u;a.an+=a.da*u;if(a.salt<=0){a.salt=0;a.t=--a.n>0?R(.10,.35):R(.6,2)}}
    else if(a.t<0){const q=r();if(a.reps>0&&so&&so.ef||a.reps>0&&q<.5)K.repica(a);else if(a.n>0){a.salt=1;a.dh=R(.07,.13);a.da=a.gir*R(.05,.25)}
     else if(a.vida<0&&K.marxa(a,false))return;else if(q<.40){a.post='busca';a.n=2+(r()*7|0);a.tp=0;a.per=.4}else if(q<.58)a.reps=1+(r()*3|0);else if(a.h<6.2*t.s){a.n=2+(r()*5|0);const o=da(a.an,Math.atan2(ez-t.z,ex-t.x));a.gir=Math.abs(o)>1.1?Math.sign(o):R(-1,1)}else{a.vida=0;a.t=1}}

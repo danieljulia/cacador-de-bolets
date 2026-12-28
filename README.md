@@ -1,6 +1,6 @@
 # Caçador de bolets
 
-Joc 3D en primera persona, al navegador: passeja per un bosc infinit i omple el cistell amb 5 kg de bolets. N'hi ha de vint-i-dues espècies, i quatre són tòxiques.
+Joc 3D en primera persona, al navegador: passeja per un bosc infinit i omple la cartilla en el mínim temps possible: cull els 20 bolets més freqüents de Catalunya, sis de tòxics, i fotografia els 5 animals.
 
 **[Juga-hi](https://danieljulia.github.io/cacador-de-bolets/)**, a l'ordinador o al mòbil.
 
@@ -10,10 +10,12 @@ Joc 3D en primera persona, al navegador: passeja per un bosc infinit i omple el 
 
 ## Com es juga
 
-- **Tres nivells:** al fàcil hi ha pistes amb la direcció i la distància dels bolets.
+- **La cartilla:** una casella per a cada bolet que has collit i per a cada animal que has fotografiat prou de prop. Quan és plena, s'acaba la partida i es guarda el teu millor temps. La partida es desa sola al navegador.
+- **Els tòxics** també s'han de collir per marcar-los, però no van al cistell.
+- **Tres pistes per partida:** cadascuna assenyala durant 30 segons els bolets més propers, sense dir si són bons o tòxics.
 - **Cada bolet, al seu hàbitat:** pinedes, avetoses, rouredes, clarianes i prats. N'hi ha que surten sols i n'hi ha que surten en grup.
 - **Cada espècie té una fitxa** amb foto, dades i una nota del 0 al 10.
-- **Càmera:** botó dret del ratolí o la Z per apuntar, la roda per al zoom i clic per fer la foto. Al mòbil, el botó de la càmera. Les fotos es guarden en una galeria dins del navegador (G), sense enviar res enlloc, i es poden baixar o compartir.
+- **Càmera:** botó dret del ratolí o la Z per apuntar, la roda per al zoom i clic per fer la foto. Al mòbil, el botó de la càmera. Les fotos es guarden en una galeria dins del navegador (G), sense enviar res enlloc, i es poden baixar o esborrar.
 - **Temps:** de vegades el cel es tapa i es posa a ploure. Per triar-lo: `?temps=sol`, `?temps=tapat` o `?temps=pluja`.
 - **Animals:** esquirols, cabirols, gaigs, mallerengues carboneres i picots garsers grossos, que repiquen als troncs. Si corres, fugen de lluny; si t'ajups i t'estàs quiet, s'acosten.
 
@@ -24,9 +26,10 @@ Joc 3D en primera persona, al navegador: passeja per un bosc infinit i omple el 
 | `Majúscules` | Córrer |
 | `C` | Ajupir-se |
 | `E` | Collir |
+| `Q` | Gastar una pista |
 | `B` | Cistell |
 | `F` | Fitxa |
-| `L` | Llista de bolets |
+| `L` | Cartilla |
 | `M` | Mapa |
 | `N` | Engegar o apagar el so |
 | `Esc` | Pausa |
