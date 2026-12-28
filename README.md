@@ -1,6 +1,6 @@
 # Caçador de bolets
 
-Joc 3D en primera persona, al navegador: passeja per un bosc infinit i omple la cartilla en el mínim temps possible: cull els 20 bolets més freqüents de Catalunya, sis de tòxics, i fotografia els 5 animals.
+Joc 3D en primera persona, al navegador: passeja per un bosc infinit i omple la cartilla en el mínim temps possible: cull els 20 bolets més freqüents de Catalunya, sis de tòxics, i fotografia els 8 animals.
 
 **[Juga-hi](https://danieljulia.github.io/cacador-de-bolets/)**, a l'ordinador o al mòbil.
 
@@ -17,7 +17,7 @@ Joc 3D en primera persona, al navegador: passeja per un bosc infinit i omple la 
 - **Cada espècie té una fitxa** amb foto, dades i una nota del 0 al 10.
 - **Càmera:** botó dret del ratolí o la Z per apuntar, la roda per al zoom i clic per fer la foto. Al mòbil, el botó de la càmera. Les fotos es guarden en una galeria dins del navegador (G), sense enviar res enlloc, i es poden baixar o esborrar.
 - **Temps:** de vegades el cel es tapa i es posa a ploure. Per triar-lo: `?temps=sol`, `?temps=tapat` o `?temps=pluja`.
-- **Animals:** esquirols, cabirols, gaigs, mallerengues carboneres i picots garsers grossos, que repiquen als troncs. Sovint passen a prop teu. Si corres, fugen; si t'ajups i t'estàs quiet, s'acosten.
+- **Animals:** esquirols, cabirols, gaigs, mallerengues carboneres, pit-roigs, guineus i picots garsers grossos, que repiquen als troncs. Quan plou, també salamandres; si és l'única casella que et falta, plourà de seguida. Sovint passen a prop teu. Si corres, fugen; si t'ajups i t'estàs quiet, s'acosten.
 
 | Tecla | Què fa |
 |---|---|

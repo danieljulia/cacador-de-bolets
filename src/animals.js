@@ -1,6 +1,6 @@
 // Animals del bosc: cossos continus fets amb volums fosos, esquelet i pelatge per capes
 import*as THREE from'three';import{TACT,U,mat}from'./llum.js';
-export const NB=18;
+export const NB=21;
 const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],lerp=(a,b,t)=>a+(b-a)*t,clamp=(x,a,b)=>x<a?a:x>b?b:x;
 // volum: con arrodonit de a (radi ra) a b (radi rb), de l'os o; k = fusió; [n,f] = aplanat f vegades en la direcció n
 const V=(o,a,ra,b,rb,k=.02,n=null,f=1)=>({o,a,ra,b,rb,k,n,f,d:sub(b,a),l:dot(sub(b,a),sub(b,a))||1e-9});
@@ -33,6 +33,31 @@ for(let i=0;i<5;i++)OSE.push([i?12+i:0,-.082-.037*i,.052,0]);
 const OSO=[[-1,0,0,0],[0,.055,.018,0],[0,-.085,.008,0],[0,.02,.01,0],[0,.03,.018,.026],[4,.02,.02,.13],[0,.03,.018,-.026],[6,.02,.02,-.13],[0,-.008,-.028,0],[1,.098,.028,0]];
 // el picot té un os més, el cap, perquè el coll faci una corba suau quan pica
 const OSP=[...OSO.slice(0,9),[1,.070,.027,0],[9,.098,.028,0]];
+// la guineu té les potes com el cabirol i, a més, tres ossos de cua
+const OSG=[[-1,0,.325,0],[0,.11,.335,0],[1,.215,.395,0],[2,.262,.430,0],[3,.262,.462,.028],[3,.262,.462,-.028]];
+for(const s of[1,-1]){const n=OSG.length;OSG.push([0,.115,.305,.040*s],[n,.105,.215,.042*s],[n+1,.125,.103,.042*s])}for(const s of[1,-1]){const n=OSG.length;OSG.push([0,-.190,.315,.040*s],[n,-.145,.213,.049*s],[n+1,-.232,.132,.045*s])}
+OSG.push([0,-.245,.340,0],[18,-.36,.310,0],[19,-.48,.275,0]);
+// salamandra: tronc, cap, tres trams de cua i quatre potes de dos ossos
+const OSS=[[-1,-.02,.017,0],[0,.015,.018,0],[1,.050,.018,0],[0,-.042,.016,0],[3,-.080,.012,0],[4,-.114,.009,0]];
+for(const x of[.030,-.034])for(const s of[1,-1]){const n=OSS.length;OSS.push([x>0?1:0,x,.015,.010*s],[n,x+.003,.012,.027*s])}
+function guineu(){const m=new Malla,z=[0,0,1];
+ const L=[V(0,[.115,.312,0],.070,[-.05,.322,0],.063,.035,z,1.22),V(0,[-.05,.322,0],.063,[-.195,.325,0],.060,.035,z,1.15),V(1,[.105,.335,0],.062,[.215,.395,0],.048,.035,z,1.08),V(2,[.215,.395,0],.047,[.258,.426,0],.043,.03),
+  V(3,[.272,.436,0],.0415,[.300,.432,0],.034,.02),V(3,[.302,.427,0],.028,[.372,.411,0],.0125,.018),V(3,[.372,.412,0],.0115,[.384,.411,0],.0095,.008),
+  V(18,[-.235,.342,0],.030,[-.36,.310,0],.034,.03),V(19,[-.36,.310,0],.034,[-.48,.275,0],.036,.03),V(20,[-.48,.275,0],.035,[-.60,.243,0],.010,.03),
+  ...mir([V(3,[.268,.420,.024],.026,[.290,.418,.022],.020,.016),{...V(4,[.262,.460,.026],.0245,[.251,.532,.043],.0050,.012,[.92,.05,.25],2.5),o2:5},
+   {...V(6,[.118,.300,.034],.046,[.105,.215,.040],.025,.03,z,1.25),o2:9},{...V(7,[.105,.213,.042],.0225,[.124,.105,.042],.0140,.016),o2:10},{...V(8,[.124,.100,.042],.0138,[.121,.022,.042],.0118,.010),o2:11},{...V(8,[.124,.0135,.042],.0142,[.150,.0115,.042],.0112,.010),o2:11},
+   {...V(12,[-.190,.312,.034],.060,[-.148,.215,.047],.032,.03,z,1.35),o2:15},{...V(13,[-.146,.212,.049],.0275,[-.232,.136,.045],.0148,.018),o2:16},{...V(14,[-.232,.130,.045],.0140,[-.211,.022,.045],.0118,.010),o2:17},{...V(14,[-.209,.0135,.045],.0142,[-.183,.0115,.045],.0112,.010),o2:17},
+   V(3,[.3115,.4435,.0245],.0072,[.3116,.4435,.0245],.0072,.004)])];
+ m.cos(L,TACT?.0098:.0072);
+ for(const s of[1,-1])for(let i=0;i<5;i++)m.tub([[.366-.006*i,.410+.0015*(i%3),.010*s,.0006,3],[.362-.012*i,.408+.006*(i%3),.040*s,.0005,3],[.350-.016*i,.402+.010*(i%3),.072*s,.0001,3]],5,3);
+ return m.geo()}
+function salamandra(){const m=new Malla,y=[0,1,0];
+ const L=[V(0,[-.040,.017,0],.0120,[.012,.018,0],.0142,.010,y,1.14),V(1,[.012,.018,0],.0142,[.046,.018,0],.0112,.010,y,1.12),V(2,[.055,.0185,0],.0135,[.074,.0165,0],.0100,.007,y,1.38),V(3,[-.040,.0165,0],.0112,[-.080,.0125,0],.0078,.008),V(4,[-.080,.0125,0],.0078,[-.114,.0092,0],.0050,.006),V(5,[-.114,.0092,0],.0050,[-.148,.0068,0],.0016,.005),
+  ...mir([V(2,[.047,.0225,.0090],.0050,[.056,.0235,.0098],.0046,.005),V(2,[.0705,.0232,.0090],.0036,[.0706,.0232,.0090],.0036,.0015),
+   {...V(6,[.030,.0155,.009],.0062,[.033,.0120,.027],.0044,.006),o2:8},{...V(7,[.033,.0118,.027],.0043,[.040,.0040,.034],.0036,.003),o2:9},{...V(10,[-.034,.0155,.009],.0068,[-.031,.0120,.027],.0048,.006),o2:12},{...V(11,[-.031,.0118,.027],.0047,[-.030,.0040,.036],.0038,.003),o2:13}])];
+ m.cos(L,TACT?.0027:.0021);
+ for(const s of[1,-1])for(const[x,w,o,n]of[[.040,.034,s>0?7:9,4],[-.030,.036,s>0?11:13,5]])for(let i=0;i<n;i++){const a=(i/(n-1)-.5)*2.0+(x>0?.55:.95);m.tub([[x,.0036,w*s,.0026,o],[x+Math.cos(a)*.007,.0028,(w+Math.sin(a)*.007)*s,.0019,o],[x+Math.cos(a)*.0125,.0014,(w+Math.sin(a)*.0125)*s,.0007,o]],2,5)}
+ return m.geo()}
 function cabirol(mascle){const m=new Malla,Q=[.86,.86,1.22];const z=[0,0,1];
  const L=[V(0,[-.36,.605,0],.112,[-.16,.585,0],.128,.05,z,1.22),V(0,[-.16,.585,0],.128,[.10,.575,0],.138,.05,z,1.25),V(0,[.10,.575,0],.138,[.24,.60,0],.108,.05,z,1.2),V(0,[-.36,.61,0],.112,[-.44,.60,0],.07,.05,z,1.05),V(1,[.22,.61,0],.098,[.365,.80,0],.062,.06,z,1.15),V(2,[.365,.80,0],.060,[.425,.94,0],.050,.04,z,1.05),
   V(3,[.435,.985,0],.054,[.49,.975,0],.046,.03),V(3,[.49,.970,0],.043,[.585,.935,0],.026,.03,z,1.05),V(3,[.585,.934,0],.025,[.600,.929,0],.0185,.02),
@@ -112,8 +137,32 @@ PELL.picot={ll:PELL.gaig.ll,cel:.0019,capes:[7,5,3],c:`vec3 pell(vec3 r,vec3 n,f
    k=mix(k,bl,smoothstep(.0085,.0065,length(vec2((h.x+.0285)*.8,h.y+.004)))*smoothstep(.011,.015,az));
    k=mix(k,vec3(.68,.022,.018),smoothstep(-.0125,-.0155,h.x)*smoothstep(-.0275,-.0245,h.x)*smoothstep(.000,.004,h.y)*smoothstep(.0205,.017,az));k=mix(k,bu,smoothstep(.0185,.0215,h.x)*smoothstep(-.004,.0,h.y));
    float e=distance(vec3(r.xy,az),vec3(OX,OY,OZ));k=mix(k,bl,smoothstep(OR*1.75,OR*1.45,e)*step(h.y,.004));if(e<OR*1.12){k=mix(vec3(.10,.022,.012),vec3(.005),smoothstep(OR*1.02,OR*.90,length(r.xy-vec2(OX,OY))*1.2));br=1.6;}}return k;}`};
-const OC={picot:{c1:9,c2:10,cap:.0262,cx:.080,cy:.032,cos:.95,bec:{l:.036,g:.92},cua:.108,ull:.0050},gaig:{cap:.0265,cx:.082,cy:.036,cos:1,bec:{l:.027,g:.86},cua:.135,ull:.0047},mallerenga:{cap:.0330,cx:.066,cy:.036,cos:1.02,bec:{l:.019,g:.80},cua:.105,ull:.0062}};
-const DEF={cabirol:{os:OSC,fes:()=>cabirol(false),r:1.3},mascle:{os:OSC,fes:()=>cabirol(true),pell:'cabirol',r:1.4},esquirol:{os:OSE,fes:esquirol,r:.35,esc:1.25},gaig:{os:OSO,fes:()=>ocell(OC.gaig),r:.35,esc:1.2},mallerenga:{os:OSO,fes:()=>ocell(OC.mallerenga),r:.2,esc:.62},picot:{os:OSP,fes:()=>ocell(OC.picot),r:.3,esc:.90}};
+PELL.guineu={ll:`float pel(vec3 r){if(r.x<-.262&&r.y>.18){float t=(-.262-r.x)/.34;return mix(.016,.036,smoothstep(0.,.35,t))*(1.-.45*smoothstep(.85,1.05,t));}float c=smoothstep(.245,.31,r.x)*step(.36,r.y),g=1.-smoothstep(.09,.21,r.y),e=smoothstep(.468,.480,r.y);float u=distance(vec3(r.xy,abs(r.z)),vec3(.3115,.4435,.0245)),p=smoothstep(.12,.22,r.x)*(1.-c)*.006;return mix(mix(.0165+p,.0055,max(c,g)),.0035,e)*smoothstep(.0075,.013,u)*(1.-smoothstep(.374,.386,r.x));}vec3 pent(vec3 r,vec3 n){return r.x<-.262&&r.y>.18?vec3(-1.1,.10,0.):r.y<.2?vec3(-.2,-.8,0.):vec3(-.95,-.22,0.);}`,cel:.0026,capes:[15,9,4],
+ c:`vec3 pell(vec3 r,vec3 n,float tag,vec2 u,out float br){br=0.;if(tag>4.5)return vec3(.03);float az=abs(r.z);vec3 to=vec3(.44,.158,.040),bl=vec3(.80,.75,.66),ne=vec3(.028,.021,.018);
+  if(r.x<-.262&&r.y>.18){vec3 k=mix(to*.92,vec3(.25,.085,.028),smoothstep(-.30,-.46,r.x)*.7);k=mix(k,ne*1.6,smoothstep(-.49,-.53,r.x)*.55);return mix(k,bl*1.05,smoothstep(-.535,-.562,r.x));}
+  vec3 k=mix(to,vec3(.27,.092,.032),smoothstep(.35,.95,n.y)*step(r.x,.24)*.75);k=mix(k,bl,smoothstep(-.30,-.80,n.y)*smoothstep(.215,.25,r.y)*step(r.x,.20)*.85);
+  float po=smoothstep(.225,.150,r.y);if(r.x<0.)po=smoothstep(.150,.085,r.y);k=mix(k,ne,po);
+  // coll, pit i galtes blanques
+  float pit=smoothstep(.015,-.02,r.y-(.300+(r.x-.10)*.72))*smoothstep(.105,.150,r.x)*smoothstep(.215,.25,r.y);k=mix(k,bl,pit*step(r.x,.262));
+  if(r.x>.225&&r.y>.36){vec3 h=mix(to*1.03,vec3(.36,.125,.036),smoothstep(.45,.47,r.y));float ga=smoothstep(.006,-.004,r.y-(.4215-(r.x-.30)*.10))*smoothstep(.004,.012,az+smoothstep(.31,.33,r.x)*.02);ga=max(ga,smoothstep(.405,.398,r.y));h=mix(h,bl,ga);
+   h=mix(h,vec3(.13,.055,.025),smoothstep(.011,.004,abs(r.y-(.4270+(r.x-.325)*-.05)))*smoothstep(.318,.328,r.x)*smoothstep(.360,.345,r.x)*.55);
+   if(r.y>.470){h=mix(h,mix(ne,vec3(.60,.52,.43),smoothstep(.10,.45,n.x)),smoothstep(.478,.500,r.y+.02*step(.1,n.x)));}
+   if(r.x>.3765){h=ne*.6;br=.30;}vec3 o=vec3(.3115,.4435,.0245);float e=distance(vec3(r.xy,az),o);h=mix(h,ne,smoothstep(.0125,.0092,e+abs(r.y-o.y)*.35));if(e<.0082){vec2 q=vec2(r.x-o.x-.0022,r.y-o.y);h=mix(vec3(.44,.21,.030),vec3(.006),max(smoothstep(.0021,.0013,length(q*vec2(1.1,.42))),smoothstep(.0052,.0062,length(q))));br=1.6;}k=h;}return k;}`};
+PELL.salamandra={ll:`float pel(vec3 r){return 0.;}vec3 pent(vec3 r,vec3 n){return n;}`,cel:.002,capes:[1,1,1],
+ c:`vec3 pell(vec3 r,vec3 n,float tag,vec2 u,out float br){br=.42;float az=abs(r.z);vec3 ne=vec3(.016,.015,.017),gr=vec3(.86,.53,.018);float q=texture2D(uN,r.xz*vec2(2.1,1.7)+.37).g,w=texture2D(uN,r.xz*vec2(5.,6.)+.11).b;
+  float s=step(0.,r.z)*1.9,f=sin(r.x*195.+s+q*6.)*.5+.5;float ba=smoothstep(.0072,.0030,abs(az-(r.x<-.045?.0040:.0088)-(q-.5)*.006))*smoothstep(.20,.55,f+(w-.5)*.5)*smoothstep(-.15,.35,n.y);
+  ba=max(ba,smoothstep(.0052,.0036,distance(vec3(r.x*.55,r.y,az),vec3(.051*.55,.0245,.0098))));ba=max(ba,smoothstep(.62,.72,sin(az*260.+r.x*60.+s)*.5+.5)*smoothstep(.014,.018,az)*smoothstep(.0,.4,n.y));
+  vec3 k=mix(ne,gr,smoothstep(.35,.65,ba));if(tag>.5)k=ne*1.4;float e=distance(vec3(r.xy,az),vec3(.0705,.0232,.0090));if(e<.0042){k=vec3(.004);br=1.8;}return k;}`};
+PELL.pitroig={ll:PELL.gaig.ll,cel:.0022,capes:[7,5,2],c:`vec3 pell(vec3 r,vec3 n,float tag,vec2 u,out float br){br=0.;float az=abs(r.z);vec3 br_=vec3(.175,.128,.072),bl=vec3(.70,.67,.60),ta=vec3(.66,.205,.034),gr=vec3(.27,.29,.30);if(tag>9.5)return vec3(.16,.085,.05);
+  if(tag>7.5){float ma=step(8.5,tag),v=u.y,ff=fract(u.x*(ma>.5?9.:8.));return mix(mix(vec3(.085,.062,.040),vec3(.21,.145,.080),smoothstep(.6,.95,abs(ff-.5)*2.)),br_,smoothstep(.44,.38,v));}
+  if(tag>6.5)return mix(br_*.95,vec3(.105,.072,.044),u.x);if(tag>5.5){br=.35;return vec3(.040,.030,.026);}
+  vec3 k=mix(bl,br_,smoothstep(-.012,.008,r.y+n.y*.006));k=mix(k,vec3(.46,.36,.24),smoothstep(-.010,-.004,r.y)*smoothstep(.008,.0,r.y)*.6);
+  float wi=smoothstep(.0315,.0335,az)*step(r.x,.040)*step(-.004,r.y);wi=max(wi,step(r.x,-.060)*step(.0035,r.y)*smoothstep(.0085,.0105,az));if(wi>.01){vec3 w=mix(br_,vec3(.090,.066,.044),smoothstep(-.018,-.030,r.x));float q=fract(r.y*230.);w=mix(w,vec3(.24,.17,.095),smoothstep(-.03,-.04,r.x)*smoothstep(.70,.9,q));k=mix(k,w,wi);}
+  // cara i pit taronja, vorejats de gris
+  float hx=r.x-CX,hy=r.y-CY,to=min(CY+.0165+min(hx,.0)*1.15,CY+.0165),da=mix(-.002,.030,smoothstep(-.010,-.044,r.y));float d=min((to-r.y)*.8,r.x-da);d=min(d,(r.y+.046)*1.2);if(wi<.5){k=mix(k,gr,smoothstep(-.0095,-.004,d)*.75*smoothstep(-.03,-.01,r.y));k=mix(k,ta,smoothstep(-.0018,.0018,d));}
+  float e=distance(vec3(r.xy,az),vec3(OX,OY,OZ));if(e<OR*1.1){k=vec3(.006);br=1.8;}return k;}`};
+const OC={pitroig:{cap:.0350,cx:.060,cy:.040,cos:1.13,bec:{l:.018,g:.52},cua:.088,ull:.0070},picot:{c1:9,c2:10,cap:.0262,cx:.080,cy:.032,cos:.95,bec:{l:.036,g:.92},cua:.108,ull:.0050},gaig:{cap:.0265,cx:.082,cy:.036,cos:1,bec:{l:.027,g:.86},cua:.135,ull:.0047},mallerenga:{cap:.0330,cx:.066,cy:.036,cos:1.02,bec:{l:.019,g:.80},cua:.105,ull:.0062}};
+const DEF={cabirol:{os:OSC,fes:()=>cabirol(false),r:1.3},mascle:{os:OSC,fes:()=>cabirol(true),pell:'cabirol',r:1.4},esquirol:{os:OSE,fes:esquirol,r:.35,esc:1.25},gaig:{os:OSO,fes:()=>ocell(OC.gaig),r:.35,esc:1.2},mallerenga:{os:OSO,fes:()=>ocell(OC.mallerenga),r:.2,esc:.62},guineu:{os:OSG,fes:guineu,r:.62,esc:1.05},salamandra:{os:OSS,fes:salamandra,r:.13,esc:1.25},pitroig:{os:OSO,fes:()=>ocell(OC.pitroig),r:.2,esc:.64},picot:{os:OSP,fes:()=>ocell(OC.picot),r:.3,esc:.90}};
 const G={};
 const subst=(s,k)=>{const q=OC[k];if(!q)return s;const f=x=>x.toFixed(5);return s.replace(/\bOX\b/g,f(q.cx+.012)).replace(/\bOY\b/g,f(q.cy+.004)).replace(/\bOZ\b/g,f(q.cap*.80)).replace(/\bOR\b/g,f(q.ull)).replace(/\bCX\b/g,f(q.cx)).replace(/\bCY\b/g,f(q.cy))};
 const VS=k=>`attribute float tag;attribute vec3 bI,bW;uniform mat4 uB[${NB}],uM;uniform float uNc,uE,uObe;varying vec3 vP,vN,vR,vRn;varying float vH;varying vec3 vT;${subst(PELL[k].ll,k)}
