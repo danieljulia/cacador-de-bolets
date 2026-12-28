@@ -20,5 +20,6 @@ Sons de Freesound, tots amb llicència CC0 1.0 (domini públic):
 - «Animal footsteps on dry leaves», melle_teich — https://freesound.org/s/628400/
 - «mallerenga-carbonera DM.wav», UrbanSoundBcn — https://freesound.org/s/384524/
 - «Great Tit (Parus major) Birdsong», GirlWithSoundRecorder — https://freesound.org/s/849566/
-
-El cant i el reclam del pit-roig es generen amb codi a `fes.mjs`.
+- «European robin's song», Walking.With.Microphones — https://freesound.org/s/853039/
+- «Robin song, good Quality, Forest south of France», Sacha.Julien — https://freesound.org/s/725331/
+- «Robin alarm call.wav», inchadney — https://freesound.org/s/165527/
