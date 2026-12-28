@@ -3,7 +3,7 @@ import{ESPECIES,ANIMALS}from'./especies.js';import{TIPUS}from'./mapa.js';import 
 export const LLENGUES={ca:'Català',es:'Castellano',en:'English',sv:'Svenska'},DIC={es:ES,en:EN,sv:SV};
 const LOC={ca:'ca-ES',es:'es-ES',en:'en-GB',sv:'sv-SE'},LATI={rossinyol:['Cantharellales','Hydnaceae'],cep:['Boletales','Boletaceae'],pinetell:['Russulales','Russulaceae'],rovello:['Russulales','Russulaceae'],reig:['Agaricales','Amanitaceae'],trompeta:['Cantharellales','Hydnaceae'],fredolic:['Agaricales','Tricholomataceae'],apagallums:['Agaricales','Agaricaceae'],muscaria:['Agaricales','Amanitaceae'],phalloides:['Agaricales','Amanitaceae'],camagroc:['Cantharellales','Hydnaceae'],llenega:['Agaricales','Hygrophoraceae'],llengua:['Cantharellales','Hydnaceae'],carlet:['Agaricales','Hygrophoraceae'],camasec:['Agaricales','Marasmiaceae'],moixerno:['Agaricales','Lyophyllaceae'],pixaca:['Agaricales','Amanitaceae'],metzinos:['Agaricales','Tricholomataceae'],mataparent:['Boletales','Boletaceae'],oliva:['Agaricales','Omphalotaceae']};
 let L='ca';export const llengua=()=>L,locale=()=>LOC[L],falten=new Set();
-// tt('Et queden {n} pistes',{n:2})
+// tt('{n} de {m}',{n:2,m:20})
 export function tt(s,v){let r=s;if(L!='ca'){r=DIC[L].ui[s];if(r===undefined){falten.add(L+': '+s);r=s}}return v?r.replace(/\{(\w+)\}/g,(_,k)=>v[k]):r}
 export const num=(n,d=2)=>{const s=n.toFixed(d);return L=='en'?s:s.replace('.',',')};
 const copia=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,{...v}])),E0=copia(ESPECIES),A0=copia(ANIMALS),T0=TIPUS.map(t=>({...t}));

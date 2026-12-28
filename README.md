@@ -12,13 +12,12 @@ Joc 3D en primera persona, al navegador: passeja per un bosc infinit i omple la 
 
 - **La cartilla:** una casella per a cada bolet que has collit i per a cada animal que has fotografiat prou de prop. Quan és plena, s'acaba la partida i es guarda el teu millor temps. La partida es desa sola al navegador.
 - **Els tòxics** també s'han de collir per marcar-los, però no van al cistell.
-- **Tres pistes per partida:** cadascuna assenyala cap on són els bolets més propers, sense dir si són bons o tòxics. Cada fletxa desapareix quan culls el seu bolet.
 - **Espores daurades:** a prop d'un bolet que encara et falta (de 8 a 16 metres, més com més plena tens la cartilla), l'aire s'omple d'espores i una nota puja a mesura que t'hi acostes.
 - **Cada bolet, al seu hàbitat:** pinedes, avetoses, rouredes, clarianes i prats. N'hi ha que surten sols i n'hi ha que surten en grup.
 - **Cada espècie té una fitxa** amb foto, dades i una nota del 0 al 10.
 - **Càmera:** botó dret del ratolí o la Z per apuntar, la roda per al zoom i clic per fer la foto. Al mòbil, el botó de la càmera. Les fotos es guarden en una galeria dins del navegador (G), sense enviar res enlloc, i es poden baixar o esborrar.
 - **Temps:** de vegades el cel es tapa i es posa a ploure. Per triar-lo: `?temps=sol`, `?temps=tapat` o `?temps=pluja`.
-- **Animals:** esquirols, cabirols, gaigs, mallerengues carboneres i picots garsers grossos, que repiquen als troncs. Si corres, fugen de lluny; si t'ajups i t'estàs quiet, s'acosten.
+- **Animals:** esquirols, cabirols, gaigs, mallerengues carboneres i picots garsers grossos, que repiquen als troncs. Sovint passen a prop teu. Si corres, fugen; si t'ajups i t'estàs quiet, s'acosten.
 
 | Tecla | Què fa |
 |---|---|
@@ -27,7 +26,6 @@ Joc 3D en primera persona, al navegador: passeja per un bosc infinit i omple la 
 | `Majúscules` | Córrer |
 | `C` | Ajupir-se |
 | `E` | Collir |
-| `Q` | Gastar una pista |
 | `B` | Cistell |
 | `F` | Fitxa |
 | `L` | Cartilla |
