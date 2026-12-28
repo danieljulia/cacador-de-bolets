@@ -48,6 +48,10 @@ npm run build
 
 El resultat és `dist/index.html`, un sol fitxer que s'obre directament al navegador. Només les lletres es carreguen de Google Fonts.
 
+Per provar-lo en local, obre `dist/index.html` al navegador. Per provar-lo amb un mòbil de la mateixa wifi: `python3 -m http.server 8123 -d dist` i obre `http://IP-DE-L-ORDINADOR:8123`.
+
+El joc és en català, castellà, anglès i suec. Tria l'idioma del navegador, i es pot canviar a la portada o a la pausa (o amb `?lang=ca`). Els textos traduïts són a `src/idioma-*.js`: la clau és el text en català.
+
 Per publicar-lo en un altre web, indica'n l'adreça perquè surti bé en compartir-lo: `WEB=https://exemple.cat/bolets/ npm run build`.
 
 Cada canvi a `main` es publica sol a GitHub Pages.

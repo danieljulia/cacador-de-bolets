@@ -2,7 +2,7 @@
   "name": "cacador-de-bolets",
   "version": "5.0.0",
   "private": true,
-  "description": "Joc 3D al navegador: omple el cistell amb 5 kg de bolets en un bosc infinit",
+  "description": "Joc 3D al navegador: omple la cartilla de bolets i animals en un bosc infinit",
   "type": "module",
   "scripts": {
     "build": "node build.mjs"
