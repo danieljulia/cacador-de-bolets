@@ -4,7 +4,7 @@ Joc 3D en primera persona, al navegador: passeja per un bosc infinit i omple la 
 
 **[Juga-hi](https://danieljulia.github.io/cacador-de-bolets/)**, a l'ordinador o al mòbil.
 
-[![Reigs bords al peu d'un arbre, amb el títol «Caçador de bolets»](public/compartir-2.jpg)](https://danieljulia.github.io/cacador-de-bolets/)
+[![Reigs bords al peu d'un arbre, amb el títol «Caçador de bolets»](public/compartir-3-ca.jpg)](https://danieljulia.github.io/cacador-de-bolets/)
 
 > És un joc: no el facis servir per identificar bolets de debò.
 
@@ -12,7 +12,7 @@ Joc 3D en primera persona, al navegador: passeja per un bosc infinit i omple la 
 
 - **La cartilla:** una casella per a cada bolet que has collit i per a cada animal que has fotografiat prou de prop. Quan és plena, s'acaba la partida i es guarda el teu millor temps. La partida es desa sola al navegador.
 - **Els tòxics** també s'han de collir per marcar-los, però no van al cistell.
-- **Tres pistes per partida:** cadascuna assenyala durant 30 segons els bolets més propers, sense dir si són bons o tòxics.
+- **Tres pistes per partida:** cadascuna assenyala cap on són els bolets més propers, sense dir si són bons o tòxics. Cada fletxa desapareix quan culls el seu bolet.
 - **Cada bolet, al seu hàbitat:** pinedes, avetoses, rouredes, clarianes i prats. N'hi ha que surten sols i n'hi ha que surten en grup.
 - **Cada espècie té una fitxa** amb foto, dades i una nota del 0 al 10.
 - **Càmera:** botó dret del ratolí o la Z per apuntar, la roda per al zoom i clic per fer la foto. Al mòbil, el botó de la càmera. Les fotos es guarden en una galeria dins del navegador (G), sense enviar res enlloc, i es poden baixar o esborrar.
@@ -50,7 +50,7 @@ El resultat és `dist/index.html`, un sol fitxer que s'obre directament al naveg
 
 Per provar-lo en local, obre `dist/index.html` al navegador. Per provar-lo amb un mòbil de la mateixa wifi: `python3 -m http.server 8123 -d dist` i obre `http://IP-DE-L-ORDINADOR:8123`.
 
-El joc és en català, castellà, anglès i suec. Tria l'idioma del navegador, i es pot canviar a la portada o a la pausa (o amb `?lang=ca`). Els textos traduïts són a `src/idioma-*.js`: la clau és el text en català.
+El joc és en català, castellà, anglès i suec. Tria l'idioma del navegador, i es pot canviar a la portada o a la pausa (o amb `?lang=ca`). Cada idioma té la seva adreça (`ca/`, `es/`, `en/`, `sv/`) amb les metadades traduïdes, que són a `meta.mjs`. Els textos traduïts són a `src/idioma-*.js`: la clau és el text en català.
 
 Per publicar-lo en un altre web, indica'n l'adreça perquè surti bé en compartir-lo: `WEB=https://exemple.cat/bolets/ npm run build`.
 

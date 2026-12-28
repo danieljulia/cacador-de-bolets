@@ -14,4 +14,8 @@ function dades(){const D=DIC[L];for(const k in ESPECIES){const S=ESPECIES[k],O=E
 let fixos=null;const AT=['aria-label','title'];
 function recull(){fixos=[];const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();){const s=n.data.trim();if(!s||n.parentNode.closest('script,style,[data-fix]')||!/[a-zà-ÿ]{2}/i.test(s))continue;fixos.push([n,null,n.data,s])}for(const a of AT)for(const e of document.body.querySelectorAll(`[${a}]`))if(!e.closest('[data-fix]'))fixos.push([e,a,e.getAttribute(a),e.getAttribute(a)])}
 export function posaLlengua(l){if(!fixos)recull();L=LLENGUES[l]?l:'ca';document.documentElement.lang=L;for(const[n,a,o,s]of fixos){const r=o.replace(s,()=>tt(s));a?n.setAttribute(a,r):n.data=r}document.title=tt('Caçador de bolets: joc 3D al bosc');dades()}
-export function tria(desada){const q=new URLSearchParams(location.search).get('lang');for(const l of[q,desada,...(navigator.languages||[])]){const c=(l||'').slice(0,2).toLowerCase();if(LLENGUES[c])return c}return'en'}
+// a l'arrel del web mana l'idioma triat abans o el del navegador; a les carpetes ca/, es/, en/ i sv/, el de la carpeta
+const H=document.documentElement,PAG=H.dataset.arrel?H.lang:'',ARREL=location.protocol=='file:'?null:new URL(H.dataset.arrel||'./',location.href);
+export function tria(desada){const q=new URLSearchParams(location.search).get('lang');for(const l of[q,PAG,desada,...(navigator.languages||[])]){const c=(l||'').slice(0,2).toLowerCase();if(LLENGUES[c])return c}return'en'}
+// l'adreça segueix l'idioma: si algú la copia per compartir-la, la previsualització surt en aquest idioma
+export function adreca(){if(!ARREL)return;const u=new URL(L+'/',ARREL),p=new URLSearchParams(location.search);p.delete('lang');u.search=p;u.hash=location.hash;try{history.replaceState(null,'',u)}catch(e){}}
