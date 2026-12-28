@@ -4,7 +4,7 @@ Joc 3D en primera persona, al navegador: passeja per un bosc infinit i omple la 
 
 **[Juga-hi](https://danieljulia.github.io/cacador-de-bolets/)**, a l'ordinador o al mòbil.
 
-[![Reigs bords al peu d'un arbre, amb el títol «Caçador de bolets»](public/compartir-3-ca.jpg)](https://danieljulia.github.io/cacador-de-bolets/)
+[![Reigs bords al peu d'un arbre, amb el títol «Caçador de bolets»](public/compartir-4-ca.jpg)](https://danieljulia.github.io/cacador-de-bolets/)
 
 > És un joc: no el facis servir per identificar bolets de debò.
 
