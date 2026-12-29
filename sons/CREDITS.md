@@ -1,4 +1,4 @@
-Sons de Freesound, tots amb llicència CC0 1.0 (domini públic):
+Sons de Freesound. Amb llicència CC0 1.0 (domini públic):
 - «Footsteps Moss - Forest, walk, jog & run», Vrymaa — https://freesound.org/s/770095/
 - «Walking on forest floor», KieranKeegan — https://freesound.org/s/434559/
 - «silent windy pine forest.wav», bruno.auzet — https://freesound.org/s/670307/
@@ -23,3 +23,11 @@ Sons de Freesound, tots amb llicència CC0 1.0 (domini públic):
 - «European robin's song», Walking.With.Microphones — https://freesound.org/s/853039/
 - «Robin song, good Quality, Forest south of France», Sacha.Julien — https://freesound.org/s/725331/
 - «Robin alarm call.wav», inchadney — https://freesound.org/s/165527/
+- «Blue Tit and Great Tit», naturenotesuk — https://freesound.org/s/427402/
+
+Amb llicència [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), retallats i filtrats:
+- «110422-001_coal_tit.wav» (mallerenga petita), reinsamba — https://freesound.org/s/120830/
+- «Herrerillo capuchino :: Crested tit» (mallerenga emplomallada), aldeainvisible — https://freesound.org/s/256497/
+
+Amb llicència [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), retallat i filtrat:
+- «Mallerenga Petita.wav», INS_Ribera_Baixa — https://freesound.org/s/231961/
