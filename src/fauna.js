@@ -65,7 +65,7 @@ export function fesFauna(sc,arb){let so=null;const L=[],F=arb.forma,N=TACT?{pitr
  const mon=(t,p,o)=>{const x=p[0]*t.s,y=p[1]*t.s,z=p[2]*t.s,c=c_(t.rot),s=s_(t.rot);return o.set(t.x+c*x-s*z+t.lx*y,t.y+y,t.z+s*x+c*z+t.lz*y)};
  const tronc=(t,h,an,o)=>{const g=F[t.a],u=Math.pow(clamp((h/t.s+.35)/g.H,0,1),1/1.35),c=g.eix(u),l=an-t.rot,q=g.ra(u,l);return mon(t,[c[0]+c_(l)*q,h/t.s,c[2]+s_(l)*q],o)};
  const gros=t=>!t.j&&t.s>.6;
- function branca(t,a,b){const L=F[t.a].br,o=[V(),V()];for(let n=0;n<14;n++){const q=L[r()*L.length|0],y=t.y+q[0][1]*t.s,dx=Math.hypot(q[1][0]-q[0][0],q[1][2]-q[0][2]),dy=Math.abs(q[1][1]-q[0][1]);if(y<t.y+a||y>t.y+b||dx*t.s<.12||dy>dx*.9)continue;const u=R(.18,.55);mon(t,q[0],o[0]);mon(t,q[1],o[1]);const p=o[0].clone().lerp(o[1],u);p.y+=lerp(q[2],q[3],u)*t.s*.9;return{p,g:lerp(q[2],q[3],u)*t.s*2,yaw:Math.atan2(-(o[1].z-o[0].z),o[1].x-o[0].x)+PI/2*(r()<.5?1:-1),t}}return null}
+ function branca(t,a,b){const L=F[t.a].br,o=[V(),V()];for(let n=0;n<14;n++){const q=L[r()*L.length|0],y=t.y+q[0][1]*t.s,dx=Math.hypot(q[1][0]-q[0][0],q[1][2]-q[0][2]),dy=Math.abs(q[1][1]-q[0][1]);if(y<t.y+a||y>t.y+b||dx*t.s<.07||dy>dx*.9)continue;const u=R(.18,.55);mon(t,q[0],o[0]);mon(t,q[1],o[1]);const p=o[0].clone().lerp(o[1],u);p.y+=lerp(q[2],q[3],u)*t.s*.9;return{p,g:lerp(q[2],q[3],u)*t.s*2,yaw:Math.atan2(-(o[1].z-o[0].z),o[1].x-o[0].x)+PI/2*(r()<.5?1:-1),t}}return null}
  const forav=(x,z,d)=>{const a=x-ex,b=z-ez,l=Math.hypot(a,b)||1;return l>d||(a*cfx+b*cfz)/l<.45};
  // on neixen: més sovint cap on mira el caminant, però prou lluny perquè no es vegi
  const rumb=ini=>ini||r()<.3?r()*6.283:Math.atan2(cfz,cfx)+R(-.95,.95);
