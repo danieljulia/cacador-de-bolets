@@ -24,6 +24,8 @@ Sons de Freesound. Amb llicència CC0 1.0 (domini públic):
 - «Robin song, good Quality, Forest south of France», Sacha.Julien — https://freesound.org/s/725331/
 - «Robin alarm call.wav», inchadney — https://freesound.org/s/165527/
 - «Blue Tit and Great Tit», naturenotesuk — https://freesound.org/s/427402/
+- «Wild boars», felix.blume — https://freesound.org/s/612995/
+- «wild boar squeak field recording with tascam dr-70d & Rode NTG4+», Garuda1982 — https://freesound.org/s/425241/
 
 Amb llicència [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), retallats i filtrats:
 - «110422-001_coal_tit.wav» (mallerenga petita), reinsamba — https://freesound.org/s/120830/

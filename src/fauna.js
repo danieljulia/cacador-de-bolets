@@ -36,6 +36,15 @@ POS.guineu=(a,t)=>{const w=a.v,q=a.post,cu=(z,k=.10,f=1.4)=>{for(let i=0;i<3;i++
  else if(q=='alerta'){P(a,1,0,a.mira*.35,.10+re);P(a,2,0,a.mira*.35,.02);P(a,3,0,a.mira*.35,-.12);cu([.18,.05,-.08],.06,.9)}
  else{P(a,1,0,a.mira*.3,-.20+bo+re);P(a,2,0,a.mira*.3,-.12);P(a,3,0,a.mira*.3,.26-bo);cu([-.12+bo*2,-.02,-.02],.12,w>.05?5:1.2)}
  const al=q=='alerta',o=Math.max(0,s_(t*.8+a.f))*.35;P(a,4,0,al?.25:-.15-o,al?.06:-.10);P(a,5,0,al?-.25:.15+o,al?.06:-.10)};
+// porc senglar (i garrí): pas feixuc amb el cap baix, furgant amb el musell, alerta o al galop
+POS.senglar=(a,t)=>{zero(a);const w=a.v,q=a.post,g=a.gar,cu=(x,k,f)=>{P(a,18,k*s_(t*f+a.f),0,x);P(a,19,k*1.3*s_(t*f+a.f-.9),0,x*.4)};const al=q=='alerta'||q=='fuig',o=Math.max(0,s_(t*.9+a.f))*.3;P(a,4,0,al?.25:-.1-o,al?.12:-.12);P(a,5,0,al?-.25:.1+o,al?.12:-.12);
+ if(q=='fuig'){const p=a.pas%1;for(const[b,f,h]of[[6,0,0],[9,.09,0],[12,.48,1],[15,.56,1]]){const u=(p+f)%1,e=c_(u*2*PI),l=Math.max(0,s_(u*2*PI+(h?.5:.2)));P(a,b,0,0,.62*e+(h?.05:.10));P(a,b+1,0,0,h?.75*l-.10:-1.0*l);P(a,b+2,0,0,h?-.8*l:-.55*l)}const c=c_(p*2*PI);P(a,0,0,0,.085*s_(p*2*PI+.7));P(a,1,0,0,-.04-.07*c);P(a,3,0,0,.05+.05*c);cu(-2.0,.15,9);return}
+ if(w>.05){const A=.36*clamp(w/(g?.7:1),.5,1.2);for(const[b,f,h]of[[6,0,0],[15,.06,1],[9,.5,0],[12,.56,1]]){const u=(a.pas+f)%1,e=u<.58?lerp(1,-1,u/.58):-c_((u-.58)/.42*PI),l=u<.58?0:s_((u-.58)/.42*PI);P(a,b,0,0,A*e+(h?.10:.18)*l);P(a,b+1,0,0,h?.40*l:-.62*l);P(a,b+2,0,0,h?-.42*l:-.42*l)}}
+ const bo=s_(a.pas*4*PI)*.03*(w>.05?1:0);
+ if(q=='furga'){// empeny la terra amb el musell, amunt i endavant
+  const e=s_(t*3.1+a.f*2),n=.09*e+.03*s_(t*8+a.f),y=.22*s_(t*.6+a.f);P(a,0,0,0,g?-.22:-.12);P(a,1,0,y,(g?-.75:-.56)+n);P(a,2,0,y*.6,-.36);P(a,3,0,0,(g?-.10:-.12)-n*1.6);if(w<.05){P(a,6,0,0,.34);P(a,7,0,0,-.42);P(a,8,0,0,.20);P(a,9,0,0,.12);P(a,10,0,0,-.42);P(a,11,0,0,.42);P(a,12,0,0,.12);P(a,15,0,0,.20)}cu(.08,.28,2.6)}
+ else if(q=='alerta'){P(a,1,0,a.mira*.35,.16+.012*s_(t*2));P(a,2,0,a.mira*.35,.08);P(a,3,0,a.mira*.35,-.06);cu(-.25,.05,1)}
+ else{P(a,1,0,a.mira*.3,-.10+bo);P(a,2,0,a.mira*.3,-.08);P(a,3,0,a.mira*.3,.02-bo);cu(.05,.22,w>.05?5:1.6)}};
 // salamandra: camina a poc a poc, ondulant el cos
 POS.salamandra=(a,t)=>{zero(a);const w=a.pas*2*PI,k=a.amp||0;P(a,0,0,.16*k*s_(w),0);P(a,1,0,-.34*k*s_(w),0);P(a,2,0,(a.mira||0)*.35+.12*k*s_(w),.05+(a.cap||0));for(let i=0;i<3;i++)P(a,3+i,0,.26*k*s_(w-1.1-i*.9)+.13*(1-k)*s_(a.f*3+i*1.1),0);
  for(const[b,f,s]of[[6,0,1],[8,.5,-1],[10,.55,1],[12,.05,-1]]){const u=(a.pas+f)%1,g=u<.65?lerp(1,-1,u/.65):-c_((u-.65)/.35*PI),l=u<.65?0:s_((u-.65)/.35*PI);P(a,b,-s*.45*l*k,s*.55*g*k,0);P(a,b+1,-s*.25*l*k,s*.25*g*k,0)}};
@@ -55,11 +64,20 @@ const MA={
 const menaArb=t=>t.a<4||t.a==7||t.a==8?'A':t.a<7||t.a==16||t.a==17?'P':t.a==9?'':'R';
 // instant de cada cop (segons) a les cinc gravacions de repicó, tretes del mateix so
 const COPS=[[.088,.154,.214,.274,.33,.386,.44,.49,.538,.582,.624],[.09,.154,.214,.272,.33,.384,.434,.482,.526,.578],[.084,.15,.214,.274,.33,.384,.434,.482,.524,.58],[.068,.134,.194,.252,.308,.362,.414,.462,.506,.55],[.072,.138,.196,.268,.312,.364,.416,.466,.514,.556,.6]];
-export function fesFauna(sc,arb){let so=null;const L=[],F=arb.forma,N=TACT?{pitroig:2,guineu:1,salamandra:3,esquirol:3,cabirol:1,gaig:2,picot:2}:{pitroig:2,guineu:1,salamandra:4,esquirol:4,cabirol:1,gaig:3,picot:2};for(const k in MA)N[k]=MA[k].n[TACT?0:1];
- const espera={pitroig:0,guineu:0,salamandra:0,esquirol:0,cabirol:0,gaig:0,mallerenga:0,petita:0,blava:0,plomall:0,picot:0};let ex=0,ez=0,per=1,calma=0,cfx=0,cfz=-1;
+export function fesFauna(sc,arb){let so=null;const L=[],F=arb.forma,N=TACT?{senglar:1,pitroig:2,guineu:1,salamandra:3,esquirol:3,cabirol:1,gaig:2,picot:2}:{senglar:1,pitroig:2,guineu:1,salamandra:4,esquirol:4,cabirol:1,gaig:3,picot:2};for(const k in MA)N[k]=MA[k].n[TACT?0:1];
+ const espera={senglar:0,pitroig:0,guineu:0,salamandra:0,esquirol:0,cabirol:0,gaig:0,mallerenga:0,petita:0,blava:0,plomall:0,picot:0};let ex=0,ez=0,per=1,calma=0,cfx=0,cfz=-1;
  // ombra suau a terra, desplaçada segons el sol
- const og=new THREE.PlaneGeometry(2,2,8,8).rotateX(-PI/2),NO=22,oA=new THREE.InstancedBufferAttribute(new Float32Array(NO*4),4),oB=new THREE.InstancedBufferAttribute(new Float32Array(NO*2),2);oA.setUsage(THREE.DynamicDrawUsage);const oi=new THREE.InstancedBufferGeometry();oi.index=og.index;oi.setAttribute('position',og.attributes.position);oi.setAttribute('iA',oA);oi.setAttribute('iB',oB);
+ const og=new THREE.PlaneGeometry(2,2,8,8).rotateX(-PI/2),NO=30,oA=new THREE.InstancedBufferAttribute(new Float32Array(NO*4),4),oB=new THREE.InstancedBufferAttribute(new Float32Array(NO*2),2);oA.setUsage(THREE.DynamicDrawUsage);const oi=new THREE.InstancedBufferGeometry();oi.index=og.index;oi.setAttribute('position',og.attributes.position);oi.setAttribute('iA',oA);oi.setAttribute('iB',oB);
  const om=mat({vs:`attribute vec4 iA;attribute vec2 iB;varying vec2 v;varying float k;varying vec3 vP;void main(){v=position.xz;k=iB.y;vec2 q=position.xz*vec2(iA.w,iB.x);float c=cos(iA.z),s=sin(iA.z);vec2 w=vec2(c*q.x-s*q.y,s*q.x+c*q.y)+iA.xy;vP=vec3(w.x,mapa(w).x+.035,w.y);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);gl_Position.z-=.0006*gl_Position.w;}`,fs:`varying vec2 v;varying float k;varying vec3 vP;void main(){float a=smoothstep(1.,.15,length(v))*k*exp(-dot(vP-uCam,vP-uCam)*.0006);gl_FragColor=vec4(vec3(1.-a),1.);}`});om.transparent=true;om.depthWrite=false;om.blending=THREE.MultiplyBlending;om.premultipliedAlpha=true;const omO=new THREE.Mesh(oi,om);omO.frustumCulled=false;sc.add(omO);
+ // clapes de terra remoguda pels senglars: iA = x, z, radi, llavor; iB = com de furgada està, de 0 a 1
+ const NF=36,FU=Array.from({length:NF},()=>null),fg=new THREE.PlaneGeometry(2.3,2.3,TACT?20:30,TACT?20:30).rotateX(-PI/2),fA=new THREE.InstancedBufferAttribute(new Float32Array(NF*4),4).setUsage(THREE.DynamicDrawUsage),fB=new THREE.InstancedBufferAttribute(new Float32Array(NF),1).setUsage(THREE.DynamicDrawUsage),fi=new THREE.InstancedBufferGeometry();fi.index=fg.index;fi.setAttribute('position',fg.attributes.position);fi.setAttribute('iA',fA);fi.setAttribute('iB',fB);fi.instanceCount=0;let fuI=0;
+ const FT=`float terros(vec2 w){vec4 a=texture2D(uN,w*.23),b=texture2D(uN,w*.71+.3);return smoothstep(.30,.72,a.g*.55+b.r*.45);}float clapa(vec2 v,vec2 w,float k){vec4 n=texture2D(uN,w*.13+.17);return k*1.15-length(v)-.62*(n.g-.5)-.30*(texture2D(uN,w*.45).b-.5);}`;
+ const fM=mat({a2c:true,vs:`attribute vec4 iA;attribute float iB;varying vec3 vP;varying vec2 v;varying float vK;${FT.replaceAll('texture2D(uN,','tL(').replace('float terros','vec4 tL(vec2 u){return textureLod(uN,u,1.);}float terros')}void main(){v=position.xz;vK=iB;float c=cos(iA.w),s=sin(iA.w);vec2 w=vec2(c*v.x-s*v.y,s*v.x+c*v.y)*iA.z+iA.xy;float d=clapa(v,w,iB),m=smoothstep(-.02,.22,d);vP=vec3(w.x,mapa(w).x-.03+m*(.028+.085*terros(w)),w.y);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
+  fs:`varying vec3 vP;varying vec2 v;varying float vK;${FT}void main(){float d=clapa(v,vP.xz,vK),al=smoothstep(.0,.07,d+.10*(texture2D(uN,vP.xz*2.3).a-.5));if(al<.08)discard;float D=length(uCam-vP),h=terros(vP.xz);vec4 n=texture2D(uN,vP.xz*1.9),n2=texture2D(uN,vP.xz*4.3+.2);float g1=smoothstep(.16,.02,abs(n.b-.5)),g2=smoothstep(.15,.02,abs(n2.r-.5)),es=max(g1,g2*.7);vec3 N=normalize(cross(dFdy(vP),dFdx(vP)));if(N.y<0.)N=-N;N=normalize(N+vec3(0.,.9,0.));float f=smoothstep(16.,3.,D),r=h*1.6+n.g*.8+n2.a*.5-1.5*g1-.8*g2;N=relleu(vP,N,dFdx(r)*.034*f,dFdy(r)*.034*f);
+   vec3 c=mix(vec3(.066,.044,.029),vec3(.225,.153,.098),clamp(h*.55+n.g*.35+n2.b*.25-.12,0.,1.));c=mix(c,vec3(.26,.20,.13),smoothstep(.66,.74,n2.g)*.5);c*=1.-.55*es*mix(.5,1.,f);gl_FragColor=vec4(llum(c,N,vP,mix(.45,1.,h)*(1.-.35*es),0.,0.,1.),al);}`}),fO=new THREE.Mesh(fi,fM);fO.frustumCulled=false;sc.add(fO);
+ // una clapa nova; si n'hi ha una de molt a prop, es fa més gran aquella
+ const remou=(x,z,r0,k)=>{for(const f of FU)if(f&&Math.hypot(f.x-x,f.z-z)<f.r*.6){f.m=Math.min(1,f.m+.35);return f}const f={x,z,r:r0,s:r()*6.283,k,m:Math.max(k,.55)};FU[fuI]=f;fuI=(fuI+1)%NF;return f};
+ const clapes=dt=>{let n=0;for(let i=0;i<NF;i++){const f=FU[i];if(!f)continue;const d=Math.hypot(f.x-ex,f.z-ez);if(d>90){FU[i]=null;continue}f.k+=(f.m-f.k)*Math.min(1,dt*.35);if(d>46)continue;fA.array.set([f.x,f.z,f.r,f.s],n*4);fB.array[n++]=f.k*(1-sm(36,46,d))}fi.instanceCount=n;fO.visible=n>0;fA.needsUpdate=fB.needsUpdate=true};
  // --- arbres: punts del tronc i de les branques, en coordenades del món
  const aprop=(x,z,d,f)=>{const o=[];for(let j=Math.floor((z-d)/TC);j<=Math.floor((z+d)/TC);j++)for(let i=Math.floor((x-d)/TC);i<=Math.floor((x+d)/TC);i++)for(const t of cella(i,j).A){const e=Math.hypot(t.x-x,t.z-z);if(e<d&&(!f||f(t)))o.push([e,t])}return o.sort((a,b)=>a[0]-b[0])};
  const mon=(t,p,o)=>{const x=p[0]*t.s,y=p[1]*t.s,z=p[2]*t.s,c=c_(t.rot),s=s_(t.rot);return o.set(t.x+c*x-s*z+t.lx*y,t.y+y,t.z+s*x+c*z+t.lz*y)};
@@ -73,7 +91,7 @@ export function fesFauna(sc,arb){let so=null;const L=[],F=arb.forma,N=TACT?{pitr
  const davant=(q,am=.7)=>{const a=Math.atan2(cfz,cfx)+R(-am,am);return[ex+c_(a)*q,ez+s_(a)*q]};
  // els models es reaprofiten: així no cal tornar-los a preparar a mitja passejada
  const reserva={};let escalfa=[];const model=k=>{const m=(reserva[k]||[]).pop();if(!m)return nou(k);m.C.fill(0);m.S.fill(1);m.esc=m.esc0;return m};
- const crea=(k,o)=>{const m=model(k=='cabirol'&&o.mascle?'mascle':k),a={k,m,p:V(),q:new THREE.Quaternion(),v:0,pas:r(),f:r()*9,mira:0,miraT:0,t:0,tic:0,crit:0,post:'',nou:true,...o};m.esc0??=m.esc;sc.add(m.o);L.push(a);return a};
+ const crea=(k,o)=>{const m=model(k=='cabirol'&&o.mascle?'mascle':o.gar?'garri':k),a={k,m,p:V(),q:new THREE.Quaternion(),v:0,pas:r(),f:r()*9,mira:0,miraT:0,t:0,tic:0,crit:0,post:'',nou:true,...o};m.esc0??=m.esc;sc.add(m.o);L.push(a);return a};
  const treu=a=>{a.m.o.removeFromParent();(reserva[a.m.k]||=[]).push(a.m);L.splice(L.indexOf(a),1)};
  // orientació: endavant (dx,dy,dz) i amunt
  const orienta=(a,dx,dy,dz,ux,uy,uz,k)=>{X.set(dx,dy,dz).normalize();Y.set(ux,uy,uz);Y.addScaledVector(X,-Y.dot(X)).normalize();Z.crossVectors(X,Y);Mx.makeBasis(X,Y,Z);Q.setFromRotationMatrix(Mx);a.nou?a.q.copy(Q):a.q.slerp(Q,k)};
@@ -81,7 +99,7 @@ export function fesFauna(sc,arb){let so=null;const L=[],F=arb.forma,N=TACT?{pitr
  // distància a què s'espanten: corrent, caminant, ajupit i ajupit sense moure's (calma)
  const espant=(a,b,c,d)=>per>1.3?a:per<.8?lerp(c,d,calma):b;
  const dir=(dx,dz)=>Math.atan2(-dz,dx);
- const mirar=(a,dt,cap)=>{if(cap!==undefined)a.miraT=clamp(cap,-1.7,1.7);else if(r()<dt*.5)a.miraT=r()<.4?0:R(-1,1);a.mira+=(a.miraT-a.mira)*Math.min(1,dt*(a.k=='cabirol'?3:a.k=='guineu'?5:a.k=='salamandra'?2:14))};
+ const mirar=(a,dt,cap)=>{if(cap!==undefined)a.miraT=clamp(cap,-1.7,1.7);else if(r()<dt*.5)a.miraT=r()<.4?0:R(-1,1);a.mira+=(a.miraT-a.mira)*Math.min(1,dt*(a.k=='cabirol'?3:a.k=='guineu'||a.k=='senglar'?4:a.k=='salamandra'?2:14))};
  const capA=a=>da(a.yaw,dir(ex-a.p.x,ez-a.p.z)),dj=a=>Math.hypot(a.p.x-ex,a.p.z-ez);
  const crida=(a,k)=>{if(so){const d=so.animal(k,a.p.x,a.p.y+.3,a.p.z);a.crit=d||0}};
  // --- esquirol
@@ -159,7 +177,7 @@ export function fesFauna(sc,arb){let so=null;const L=[],F=arb.forma,N=TACT?{pitr
     a.tp+=dt;const C=a.cops,n=C.length;let i=0;while(i<n&&C[i]<=a.tp)i++;if(i==n&&a.tp>C[n-1]+.12){a.post='quiet';a.cop=1;a.reps--;a.t=a.reps>0?R(1.6,4.5):R(1.5,4)}else{const t0=i?C[i-1]:C[0]-.09,t1=i<n?C[i]:C[n-1]+.12;a.cop=i<n?s_(PI*clamp((a.tp-t0)/(t1-t0)))*(i?1:.8):clamp((a.tp-t0)/(t1-t0))}}
    else if(a.post=='busca'){a.tp+=dt;const T=a.per,u=a.tp/T;a.cop=u<.72?sm(0,.6,u):1-sm(.72,1,u);if(u>=1){a.tp=0;a.per=R(.24,.6);if(so&&d<30)so.toc(a.p.x,a.p.y,a.p.z,R(.5,1));if(--a.n<0){a.post='quiet';a.cop=1;a.t=R(.5,2)}}}
    else if(a.salt>0){const u=Math.min(dt/.17,a.salt);a.salt-=u;a.h+=a.dh*u;a.an+=a.da*u;if(a.salt<=0){a.salt=0;a.t=--a.n>0?R(.10,.35):R(.6,2)}}
-   else if(a.t<0){const q=r();if(a.reps>0&&so&&so.ef||a.reps>0&&q<.5)K.repica(a);else if(a.n>0){a.salt=1;a.dh=R(.07,.13);a.da=a.gir*R(.05,.25)}
+   else if(a.t<0){const q=r();if(a.reps>0&&so&&so.ef||a.reps>0&&q<.5)K.repica(a);else if(a.n>0){a.salt=1;a.dh=R(.07,.13);a.da=(a.gir||0)*R(.05,.25)}
     else if(a.vida<0&&K.marxa(a,false))return;else if(q<.40){a.post='busca';a.n=2+(r()*7|0);a.tp=0;a.per=.4}else if(q<.58)a.reps=1+(r()*3|0);else if(a.h<4.4*t.s){a.n=2+(r()*5|0);const o=da(a.an,Math.atan2(ez-t.z,ex-t.x));a.gir=Math.abs(o)>1.1?Math.sign(o):R(-1,1)}else{a.vida=0;a.t=1}}
    K.punt(t,a.h,a.an,a.p);const n0=c_(a.an),n1=s_(a.an);orienta(a,t.lx,1,t.lz,n0,0,n1,Math.min(1,dt*10));mirar(a,dt)}};
  // --- pit-roig: va a saltirons per terra i, com que és xafarder, segueix qui remena la fullaraca
@@ -193,6 +211,35 @@ export function fesFauna(sc,arb){let so=null;const L=[],F=arb.forma,N=TACT?{pitr
    const bx=c_(a.yaw)*.16,bz=-s_(a.yaw)*.16,y=(alt(a.p.x+bx,a.p.z+bz)+alt(a.p.x-bx,a.p.z-bz))/2-.008;a.y0=a.nou?y:a.y0+(y-a.y0)*Math.min(1,dt*12);a.p.y=a.y0+(a.post=='fuig'?Math.max(0,s_((a.pas%1)*2*PI-.6))*.13*clamp(a.v/7,0,1):0);aTerra(a,dt,.26,a.post=='fuig'?10:6)},
   // esquiva els arbres que té al davant
   gira(a,o,l){const fx=c_(a.yaw),fz=-s_(a.yaw);for(const[,t]of aprop(a.p.x+fx*l*.7,a.p.z+fz*l*.7,l)){if(t.j==2)continue;const x=t.x-a.p.x,z=t.z-a.p.z,f=x*fx+z*fz,q=x*-fz+z*fx;if(f>-.2&&f<l*1.6&&Math.abs(q)<.38+t.R)o+=(q>0?1:-1)*1.2*(1-f/(l*1.8))}return o}};
+ // --- porcs senglars: una truja amb garrins que va furgant; d'on han passat queda la terra remoguda
+ const fam={mare:null};
+ const B={
+  neix(ini){for(let n=0;n<40;n++){const an=rumb(ini),d=ini?R(24,38):R(32,48),x=ex+c_(an)*d,z=ez+s_(an)*d,b=bio(x,z);if(!ini&&!forav(x,z,40)||b[3]>.55||n<26&&r()>.35+.65*b[2]||aprop(x,z,1.6)[0])continue;
+   const m=fam.mare=crea('senglar',{st:'furga',post:'furga',yaw:r()*6.283,t:R(5,10),vist:0});m.p.set(x,alt(x,z),z);m.m.esc=m.m.esc0*R(.96,1.04);const N1=TACT?2+(r()*2|0):3+(r()*3|0);
+   for(let i=0;i<N1;i++){const a=crea('senglar',{gar:1,st:'segueix',post:'cam',yaw:r()*6.283,t:R(0,3),i});a.m.esc=a.m.esc0*R(.92,1.10);B.lloc(a,m);a.p.set(a.x1,alt(a.x1,a.z1),a.z1)}
+   // el rastre: clapes que venen d'on tu ets cap a ells
+   const nx=(ex-x)/d,nz=(ez-z)/d;for(let i=0;i<8;i++){const q=i*3.1+R(0,1.6),X=x+nx*q+R(-2.2,2.2),Z=z+nz*q+R(-2.2,2.2),D=Math.hypot(X-ex,Z-ez);if(D<4||!ini&&!forav(X,Z,22)||bio(X,Z)[3]>.8||aprop(X,Z,.7)[0])continue;remou(X,Z,R(.55,1.0),R(.55,.95))}return m}},
+  lloc(a,m){for(let n=0;n<8;n++){const an=r()*6.283,q=R(.9,2.3);a.x1=m.p.x+c_(an)*q-c_(m.yaw)*.6;a.z1=m.p.z+s_(an)*q+s_(m.yaw)*.6;if(!aprop(a.x1,a.z1,.55)[0])return}},
+  tria(a){a.x1=a.p.x+c_(a.yaw)*3;a.z1=a.p.z-s_(a.yaw)*3;for(let n=0;n<10;n++){const c=calma>.2&&r()<.7?(()=>{const an=r()*6.283,q=R(6,10);return[ex+c_(an)*q,ez+s_(an)*q]})():r()<.55?davant(R(13,20),.7):[a.p.x+R(-9,9),a.p.z+R(-9,9)];if(bio(c[0],c[1])[3]>.6||aprop(c[0],c[1],1)[0])continue;a.x1=c[0];a.z1=c[1];break}a.st='va';a.t=R(6,14)},
+  frame(a,dt){const m=fam.mare,d=dj(a);a.t-=dt;let v=0;
+   if(a.gar&&(!m||m.mort||!L.includes(m))){a.mort=1;return}
+   if(!a.gar){const por=espant(28,12,7,3);
+    if(a.st!='fuig'&&a.st!='alerta'&&Math.min(d,...L.filter(o=>o.gar).map(o=>dj(o)+.8))<por){a.st='alerta';a.t=R(1.6,3);if(so)so.animal('esbufec',a.p.x,a.p.y+.4,a.p.z)}
+    if(a.st=='alerta'){a.post='alerta';mirar(a,dt,capA(a));const g=da(a.yaw,dir(ex-a.p.x,ez-a.p.z));if(Math.abs(g)>1.1)a.yaw+=Math.sign(g)*dt*1.1;if(a.t<0){if(d<por*1.1){a.st='fuig';a.t=R(9,14);a.dir=dir(a.p.x-ex,a.p.z-ez)+R(-.5,.5);if(so){so.animal('esbufec',a.p.x,a.p.y+.4,a.p.z,1.1);so.animal('garri',a.p.x,a.p.y+.2,a.p.z)}}else B.tria(a)}}
+    else if(a.st=='fuig'){a.post='fuig';v=6.6;a.yaw+=clamp(da(a.yaw,W.gira(a,a.dir,4.2)),-1,1)*Math.min(1,dt*4.5);mirar(a,dt,0);if(d>58&&a.t<0)B.tria(a)}
+    else if(a.st=='va'){a.post='cam';const e=Math.hypot(a.x1-a.p.x,a.z1-a.p.z);if(e<.9||a.t<0){a.st='furga';a.t=R(6,14)*(1-.3*calma);a.clapa=null}else{v=.95;a.yaw+=clamp(da(a.yaw,W.gira(a,dir(a.x1-a.p.x,a.z1-a.p.z),2.1)),-1,1)*Math.min(1,dt*1.8)}mirar(a,dt)}
+    else{a.post='furga';mirar(a,dt,0);v=s_(U.uT.value*.7+a.f)>.75?.22:0;if(!a.clapa){const X=a.p.x+c_(a.yaw)*.62,Z=a.p.z-s_(a.yaw)*.62;a.clapa=remou(X,Z,R(.6,.95),.12)}a.clapa.m=Math.min(1,a.clapa.m+dt*.05);if((a.so_=(a.so_??R(1,4))-dt)<0){a.so_=R(3,8);if(so&&d<45){if(r()<.6)crida(a,'senglar');else so.animal('frec',a.p.x,a.p.y,a.p.z,.8)}}if(a.t<0){r()<.25?(a.clapa=null,a.st='va',a.x1=a.p.x+c_(a.yaw+R(-.8,.8))*2.2,a.z1=a.p.z-s_(a.yaw)*2.2,a.t=4):B.tria(a)}}
+   }else{const f=m.st=='fuig',al=m.st=='alerta',D=Math.hypot(a.p.x-m.p.x,a.p.z-m.p.z);
+    if(f){// en fila, darrere de la mare
+     const q=1.15+.55*a.i,X=m.p.x-c_(m.yaw)*q+s_(m.yaw)*.35*(a.i%2?1:-1),Z=m.p.z+s_(m.yaw)*q+c_(m.yaw)*.35*(a.i%2?1:-1),e=Math.hypot(X-a.p.x,Z-a.p.z);a.post='fuig';v=clamp(4.5+e*1.6,3,8.2);a.yaw+=clamp(da(a.yaw,W.gira(a,dir(X-a.p.x,Z-a.p.z),2)),-1.5,1.5)*Math.min(1,dt*8);a.st='segueix';a.t=0;mirar(a,dt,0)}
+    else if(al&&D<4){a.post='alerta';mirar(a,dt,capA(a))}
+    else if(a.st=='furga'){a.post='furga';mirar(a,dt,0);if(a.t<0||D>4.2){B.lloc(a,m);a.st='segueix';a.t=5;if(so&&d<30&&r()<.10)crida(a,'garri')}}
+    else{const e=Math.hypot(a.x1-a.p.x,a.z1-a.p.z);if(D>3.4&&(a.re=(a.re||0)-dt)<0){B.lloc(a,m);a.re=.8}if(e<.25||a.t<-6){a.st='furga';a.t=R(1.5,6);a.post=r()<.8?'furga':'cam'}else{a.post='cam';v=clamp(e*.9,.45,D>3?2.6:1.2);a.yaw+=clamp(da(a.yaw,W.gira(a,dir(a.x1-a.p.x,a.z1-a.p.z),.9)),-1.4,1.4)*Math.min(1,dt*5)}mirar(a,dt)}
+    // no s'encavalquen ni passen pel mig de la mare
+    for(const o of L){if(o===a||o.k!='senglar')continue;const x=a.p.x-o.p.x,z=a.p.z-o.p.z,l=Math.hypot(x,z)||.01,q=o.gar?.26:.62;if(l<q){const u=(q-l)*Math.min(1,dt*6);a.p.x+=x/l*u;a.p.z+=z/l*u}}}
+   a.v+=(v-a.v)*Math.min(1,dt*(v>3?2.6:4));if(a.v<.04)a.v=0;a.p.x+=c_(a.yaw)*a.v*dt;a.p.z-=s_(a.yaw)*a.v*dt;const ab=a.pas%1;a.pas+=a.post=='fuig'?dt*(a.gar?a.v/1.5+1:a.v/2.5+.5):a.v*dt/(a.gar?.34:.92);const b=a.gar?.09:.30;
+   const bx=c_(a.yaw)*b,bz=-s_(a.yaw)*b,y=(alt(a.p.x+bx,a.p.z+bz)+alt(a.p.x-bx,a.p.z-bz))/2-(a.gar?.004:.012);a.y0=a.nou?y:a.y0+(y-a.y0)*Math.min(1,dt*12);const sa=a.post=='fuig'?Math.max(0,s_((a.pas%1)*2*PI-.6))*(a.gar?.06:.12)*clamp(a.v/6,0,1):0,ba=a.post=='furga'&&a.v<.1?(a.gar?.022:.045):0;a.ba=(a.ba||0)+(ba-(a.ba||0))*Math.min(1,dt*4);a.p.y=a.y0+sa-a.ba;
+   if(a.post=='fuig'&&!a.gar&&a.pas%1<ab&&d<45&&so)so.animal('corre',a.p.x,a.p.y,a.p.z,1);aTerra(a,dt,a.gar?.12:.42,a.post=='fuig'?9:4)}};
  // --- salamandra: només surt quan plou; camina a poc a poc i no fuig
  const H={
   neix(){if(U.uTe.value.y<.3)return;for(let n=0;n<24;n++){const c=davant(R(2.6,7),1),x=c[0],z=c[1];if(aprop(x,z,.5)[0]||L.some(a=>a.k=='salamandra'&&Math.hypot(a.p.x-x,a.p.z-z)<1.6))continue;const a=crea('salamandra',{st:'va',yaw:r()*6.283,t:R(1,6),vida:R(35,60),amp:0,vel:.05});a.o=a.yaw;a.p.set(x,alt(x,z),z);return a}},
@@ -200,20 +247,20 @@ export function fesFauna(sc,arb){let so=null;const L=[],F=arb.forma,N=TACT?{pitr
    if(a.t<0){a.st=a.st=='va'?'para':'va';a.t=a.st=='va'?R(4,10):R(3,8);if(a.st=='va')a.o=a.yaw+R(-.9,.9)}for(const[e,t]of aprop(a.p.x,a.p.z,.9))if(e<t.R+.22)a.o=dir(a.p.x-t.x,a.p.z-t.z);
    const v=a.st=='va'?a.vel:0;a.amp+=((v?1:0)-a.amp)*Math.min(1,dt*2);a.v=v*a.amp;a.yaw+=clamp(da(a.yaw,a.o),-1,1)*Math.min(1,dt*.7)*a.amp;a.pas+=a.v*dt/.085;a.cap=a.st=='para'?.12+.06*s_(U.uT.value*.6+a.f):0;a.p.x+=c_(a.yaw)*a.v*dt;a.p.z-=s_(a.yaw)*a.v*dt;a.p.y=alt(a.p.x,a.p.z)+.003;
    const c=c_(a.yaw),s=-s_(a.yaw),b=.07,e=(alt(a.p.x+c*b,a.p.z+s*b)-alt(a.p.x-c*b,a.p.z-s*b))/(2*b),l=(alt(a.p.x-s*b,a.p.z+c*b)-alt(a.p.x+s*b,a.p.z-c*b))/(2*b);orienta(a,c,e,s,s*l,1,-c*l,Math.min(1,dt*4));mirar(a,dt)}};
- const NEIX={pitroig:S.neix,guineu:W.neix,salamandra:H.neix,picot:K.neix,esquirol:E.neix,cabirol:C.neix,gaig:i=>O.neix('gaig',i),...Object.fromEntries(Object.keys(MA).map(k=>[k,i=>O.neix(k,i)]))},LL={pitroig:26,guineu:60,salamandra:11,picot:42,esquirol:34,cabirol:98,gaig:44,mallerenga:34,petita:34,blava:34,plomall:34},TE={pitroig:[2,6],guineu:[8,20],salamandra:[1,3],picot:[3,8],esquirol:[2,6],cabirol:[20,45],gaig:[3,9],mallerenga:[3,7],petita:[2,5],blava:[2,6],plomall:[2,6]};
+ const NEIX={senglar:B.neix,pitroig:S.neix,guineu:W.neix,salamandra:H.neix,picot:K.neix,esquirol:E.neix,cabirol:C.neix,gaig:i=>O.neix('gaig',i),...Object.fromEntries(Object.keys(MA).map(k=>[k,i=>O.neix(k,i)]))},LL={senglar:90,pitroig:26,guineu:60,salamandra:11,picot:42,esquirol:34,cabirol:98,gaig:44,mallerenga:34,petita:34,blava:34,plomall:34},TE={senglar:[12,28],pitroig:[2,6],guineu:[8,20],salamandra:[1,3],picot:[3,8],esquirol:[2,6],cabirol:[20,45],gaig:[3,9],mallerenga:[3,7],petita:[2,5],blava:[2,6],plomall:[2,6]};
  const f3=V();
  return{L,O,grup,get calma(){return calma},*prepara(){for(const k of prepara()){const m=nou(k);m.esc0=m.esc;m.u.uM.value.makeScale(0,0,0);sc.add(m.o);escalfa.push(m);yield k}},tronc,aprop,crea,branca,crida,vola,K,
   gust,MA,
-  set so(s){so=s;if(s)s.escau=k=>MA[k]?gust(k,ex,ez):1;if(s)s.lloc=k=>{if(k=='picot')return null;const A=L.filter(a=>a.k==k&&!(a.crit>0));if(!A.length)return null;const a=A[r()*A.length|0];return{x:a.p.x,y:a.p.y+.2,z:a.p.z,fet:d=>a.crit=d}}},
-  neteja(){while(L.length)treu(L[0])},
+  set so(s){so=s;if(s)s.escau=k=>MA[k]?gust(k,ex,ez):k=='senglar'?+(L.some(a=>a.k==k)):1;if(s)s.lloc=k=>{if(k=='picot')return null;const A=L.filter(a=>a.k==k&&!(a.crit>0));if(!A.length)return null;const a=A[r()*A.length|0];return{x:a.p.x,y:a.p.y+.2,z:a.p.z,fet:d=>a.crit=d}}},
+  neteja(){while(L.length)treu(L[0]);fam.mare=null},remou,clapes:FU,
   // primers animals, abans d'entrar al bosc
-  comenca(x,z){this.neteja();ex=x;ez=z;for(const k in NEIX)for(let i=0;i<(k=='cabirol'||MA[k]?1:N[k]);i++)NEIX[k](true)||NEIX[k](true);for(const k in espera)espera[k]=R(1,4)},
+  comenca(x,z){this.neteja();FU.fill(null);ex=x;ez=z;for(const k in NEIX)for(let i=0;i<(k=='cabirol'||MA[k]?1:N[k]);i++)NEIX[k](true)||NEIX[k](true);for(const k in espera)espera[k]=R(1,4)},
   frame(dt,e,cam){if(escalfa.length&&escalfa.fet){for(const m of escalfa){m.o.removeFromParent();(reserva[m.k]||=[]).push(m)}escalfa=[]}escalfa.fet=1;ex=e.x;ez=e.z;const v=Math.hypot(e.vx,e.vz);per=v>3.2?1.6:e.aj>.5?.6:1;calma=e.aj>.5&&v<.25?Math.min(1,calma+dt/14):Math.max(0,calma-dt*(v>1.5?1:.25));cam.getWorldDirection(f3);const l=Math.hypot(f3.x,f3.z)||1;cfx=f3.x/l;cfz=f3.z/l;
    for(const k in NEIX){const n=L.reduce((s,a)=>s+(a.k==k),0),m=k=='cabirol'||MA[k]?1:N[k];if(n<m&&(espera[k]-=dt*(1+2*calma))<0){NEIX[k](false);espera[k]=R(...TE[k])}}
-   C.grup(dt);for(const k in MA)O.estol(k,dt);const T=U.uT.value,px=1/Math.tan(cam.fov*PI/360);let no=0;const OA=oA.array,OB=oB.array,sx=U.uSun.value.x/U.uSun.value.y,sz=U.uSun.value.z/U.uSun.value.y;
-   for(let i=L.length-1;i>=0;i--){const a=L[i],k=a.k,d=dj(a);if(d>LL[k]||a.mort||k!='cabirol'&&k!='guineu'&&v>.8&&d>17&&(a.p.x-ex)*cfx+(a.p.z-ez)*cfz<-.2*d){treu(a);continue}if(!a.fix)(k=='esquirol'?E:k=='cabirol'?C:k=='picot'?K:k=='pitroig'?S:k=='guineu'?W:k=='salamandra'?H:O).frame(a,dt);
+   C.grup(dt);clapes(dt);for(const k in MA)O.estol(k,dt);const T=U.uT.value,px=1/Math.tan(cam.fov*PI/360);let no=0;const OA=oA.array,OB=oB.array,sx=U.uSun.value.x/U.uSun.value.y,sz=U.uSun.value.z/U.uSun.value.y;
+   for(let i=L.length-1;i>=0;i--){const a=L[i],k=a.k,d=dj(a);if(d>LL[k]||a.mort||k!='cabirol'&&k!='guineu'&&k!='senglar'&&v>.8&&d>17&&(a.p.x-ex)*cfx+(a.p.z-ez)*cfz<-.2*d){treu(a);continue}if(!a.fix)(k=='esquirol'?E:k=='cabirol'?C:k=='picot'?K:k=='pitroig'?S:k=='guineu'?W:k=='senglar'?B:k=='salamandra'?H:O).frame(a,dt);
     const dx=a.p.x-cam.position.x,dy=a.p.y-cam.position.y,dz=a.p.z-cam.position.z,b=dx*f3.x+dy*f3.y+dz*f3.z,D=Math.hypot(dx,dy,dz),vis=b>-a.m.r&&b>D*.25-a.m.r*1.5;a.m.o.visible=vis;
-    (POS[k]||POS.ocell)(a,T);const ra=k=='guineu'?a.post=='fuig'?34:a.v>.3?22:5:k=='salamandra'?8:k=='cabirol'?a.post=='fuig'?30:4.5:k=='esquirol'?a.v>.3?45:9:a.st=='vola'?60:a.post=='pica'?400:a.post=='busca'?60:16;if(vis||a.nou)a.m.ossos(a.nou?1:Math.min(1,dt*ra));a.nou=false;if(!vis)continue;
-    Mx.compose(a.p,a.q,X.setScalar(a.m.esc));a.m.u.uM.value.copy(Mx);a.m.capes(D/(k=='cabirol'?9:k=='guineu'?6.5:k=='esquirol'?3.6:2.6),1/px*.65);
-    const h=Math.max(0,a.p.y-alt(a.p.x,a.p.z)),g=k=='cabirol',gu=k=='guineu';if(no<NO&&h<(g?1:.5)&&d<30){const j=no*4,z=g?.52*a.m.esc:gu?.34:k=='esquirol'?.12:k=='salamandra'?.09:.07,hh=g?.62:gu?.3:k=='salamandra'?.01:.05;OA[j]=a.p.x-sx*hh*.35;OA[j+1]=a.p.z-sz*hh*.35;OA[j+2]=-a.yaw;OA[j+3]=z*1.25;OB[no*2]=z*(g||gu?.62:k=='salamandra'?.45:.8);OB[no*2+1]=.55*(1-h/(g?1:.5));no++}}
+    (POS[k]||POS.ocell)(a,T);const ra=k=='guineu'||k=='senglar'?a.post=='fuig'?34:a.v>.3?22:5:k=='salamandra'?8:k=='cabirol'?a.post=='fuig'?30:4.5:k=='esquirol'?a.v>.3?45:9:a.st=='vola'?60:a.post=='pica'?400:a.post=='busca'?60:16;if(vis||a.nou)a.m.ossos(a.nou?1:Math.min(1,dt*ra));a.nou=false;if(!vis)continue;
+    Mx.compose(a.p,a.q,X.setScalar(a.m.esc));a.m.u.uM.value.copy(Mx);a.m.capes(D/(k=='cabirol'||k=='senglar'&&!a.gar?9:k=='senglar'?4.5:k=='guineu'?6.5:k=='esquirol'?3.6:2.6),1/px*.65);
+    const h=Math.max(0,a.p.y-alt(a.p.x,a.p.z)),se=k=='senglar',g=k=='cabirol'||se&&!a.gar,gu=k=='guineu';if(no<NO&&h<(g?1:.5)&&d<30){const j=no*4,z=g?.52*a.m.esc:gu?.34:se?.19:k=='esquirol'?.12:k=='salamandra'?.09:.07,hh=g?se?.45:.62:gu?.3:se?.15:k=='salamandra'?.01:.05;OA[j]=a.p.x-sx*hh*.35;OA[j+1]=a.p.z-sz*hh*.35;OA[j+2]=-a.yaw;OA[j+3]=z*1.25;OB[no*2]=z*(g||gu||se?.62:k=='salamandra'?.45:.8);OB[no*2+1]=.55*(1-h/(g?1:.5));no++}}
    oi.instanceCount=no;omO.visible=no>0;oA.needsUpdate=oB.needsUpdate=true}}}

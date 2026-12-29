@@ -40,6 +40,27 @@ OSG.push([0,-.245,.340,0],[18,-.36,.310,0],[19,-.48,.275,0]);
 // salamandra: tronc, cap, tres trams de cua i quatre potes de dos ossos
 const OSS=[[-1,-.02,.017,0],[0,.015,.018,0],[1,.050,.018,0],[0,-.042,.016,0],[3,-.080,.012,0],[4,-.114,.009,0]];
 for(const x of[.030,-.034])for(const s of[1,-1]){const n=OSS.length;OSS.push([x>0?1:0,x,.015,.010*s],[n,x+.003,.012,.027*s])}
+// porc senglar: la truja i el garrí tenen els mateixos ossos, amb proporcions diferents
+const OSQ=[[-1,0,.52,0],[0,.30,.55,0],[1,.42,.55,0],[2,.50,.55,0],[3,.50,.645,.065],[3,.50,.645,-.065]],OSR=[[-1,0,.17,0],[0,.085,.195,0],[1,.115,.21,0],[2,.135,.215,0],[3,.135,.243,.022],[3,.135,.243,-.022]];
+for(const[O,F,B,T]of[[OSQ,[[.27,.42,.085],[.248,.27,.09],[.262,.112,.09]],[[-.34,.47,.075],[-.285,.302,.094],[-.385,.202,.09]],[[-.505,.575,0],[-.535,.45,0]]],[OSR,[[.078,.150,.027],[.073,.089,.029],[.078,.039,.029]],[[-.083,.158,.026],[-.068,.102,.032],[-.100,.069,.030]],[[-.130,.190,0],[-.143,.158,0]]]]){for(const L of[F,B])for(const s of[1,-1]){const n=O.length;L.forEach(([x,y,z],i)=>O.push([i?n+i-1:0,x,y,z*s]))}O.push([0,...T[0]],[18,...T[1]])}
+function senglar(){const m=new Malla,z=[0,0,1],o=(v,b)=>({...v,o2:b});
+ m.cos([V(0,[.20,.505,0],.205,[-.10,.505,0],.212,.08,z,1.30),V(0,[-.10,.505,0],.212,[-.35,.525,0],.172,.08,z,1.18),V(0,[.24,.635,0],.120,[.00,.630,0],.100,.09,z,1.45),
+  V(1,[.24,.560,0],.180,[.42,.550,0],.145,.07,z,1.18),V(2,[.42,.552,0],.137,[.52,.545,0],.116,.05,z,1.12),V(3,[.52,.545,0],.108,[.665,.480,0],.066,.05,z,1.06),V(3,[.665,.478,0],.058,[.800,.418,0],.0405,.04),V(3,[.800,.4175,0],.0430,[.812,.412,0],.0420,.006),V(3,[.53,.485,0],.074,[.735,.410,0],.030,.04,z,1.1),
+  V(18,[-.500,.585,0],.020,[-.535,.45,0],.011,.02),V(19,[-.535,.45,0],.0105,[-.540,.330,0],.0095,.01),
+  ...mir([o(V(4,[.497,.628,.062],.038,[.476,.712,.098],.036,.02,[.86,.12,.36],2.7),5),o(V(4,[.476,.712,.098],.036,[.466,.775,.116],.009,.02,[.86,.12,.36],2.7),5),V(3,[.592,.553,.074],.0105,[.5921,.553,.074],.0105,.006),
+   o(V(6,[.255,.47,.070],.115,[.248,.285,.088],.057,.06,z,1.42),9),o(V(7,[.248,.275,.09],.047,[.262,.12,.09],.0290,.03),10),o(V(8,[.262,.112,.09],.0285,[.263,.045,.09],.0255,.02),11),
+   o(V(12,[-.335,.48,.062],.152,[-.285,.315,.092],.074,.07,z,1.5),15),o(V(13,[-.285,.302,.094],.062,[-.385,.206,.09],.0345,.04,z,1.2),16),o(V(14,[-.385,.202,.09],.0315,[-.358,.045,.09],.0255,.03),17)])],TACT?.0165:.0128);
+ for(const s of[1,-1])for(const[x,b]of[[.268,s>0?8:11],[-.352,s>0?14:17]])for(const e of[-1,1])m.tub([[x-.004,.052,(.09+e*.011)*s,.0165,b],[x+.012,.022,(.09+e*.0135)*s,.0180,b],[x+.030,.001,(.09+e*.0125)*s,.0135,b],[x+.030,-.004,(.09+e*.0125)*s,.002,b]],2,7);
+ return m.geo()}
+function garri(){const m=new Malla,z=[0,0,1],o=(v,b)=>({...v,o2:b});
+ m.cos([V(0,[.062,.174,0],.056,[-.03,.181,0],.058,.03,z,1.32),V(0,[-.03,.181,0],.058,[-.086,.177,0],.052,.03,z,1.2),V(1,[.068,.186,0],.049,[.118,.209,0],.043,.025,z,1.14),
+  V(3,[.133,.214,0],.043,[.166,.203,0],.031,.02,z,1.05),V(3,[.166,.201,0],.0275,[.205,.184,0],.0165,.015),V(3,[.206,.1835,0],.0172,[.2105,.182,0],.0170,.003),
+  V(18,[-.126,.197,0],.0075,[-.143,.158,0],.0045,.006),V(19,[-.143,.158,0],.0042,[-.145,.118,0],.0038,.004),
+  ...mir([o(V(4,[.133,.241,.022],.0135,[.123,.270,.035],.0125,.008,[.86,.12,.36],2.5),5),o(V(4,[.123,.270,.035],.0125,[.118,.290,.041],.0035,.008,[.86,.12,.36],2.5),5),V(3,[.1605,.2165,.0275],.0056,[.1606,.2165,.0275],.0056,.002),
+   o(V(6,[.075,.158,.024],.035,[.073,.092,.028],.0185,.02,z,1.35),9),o(V(7,[.073,.089,.029],.0165,[.078,.041,.029],.0115,.01),10),o(V(8,[.078,.039,.029],.0113,[.078,.014,.029],.0100,.007),11),
+   o(V(12,[-.082,.166,.022],.046,[-.068,.106,.031],.0235,.025,z,1.42),15),o(V(13,[-.068,.102,.032],.0205,[-.100,.071,.030],.0128,.012),16),o(V(14,[-.100,.069,.030],.0118,[-.093,.014,.030],.0100,.009),17)])],TACT?.0062:.0048);
+ for(const s of[1,-1])for(const[x,b]of[[.080,s>0?8:11],[-.091,s>0?14:17]])for(const e of[-1,1])m.tub([[x-.002,.017,(.029+e*.0042)*s,.0064,b],[x+.004,.008,(.029+e*.0052)*s,.0068,b],[x+.011,.0005,(.029+e*.0048)*s,.0050,b],[x+.011,-.001,(.029+e*.0048)*s,.001,b]],2,6);
+ return m.geo()}
 function guineu(){const m=new Malla,z=[0,0,1];
  const L=[V(0,[.115,.312,0],.070,[-.05,.322,0],.063,.035,z,1.22),V(0,[-.05,.322,0],.063,[-.195,.325,0],.060,.035,z,1.15),V(1,[.105,.335,0],.062,[.215,.395,0],.048,.035,z,1.08),V(2,[.215,.395,0],.047,[.258,.426,0],.043,.03),
   V(3,[.272,.436,0],.0415,[.300,.432,0],.034,.02),V(3,[.302,.427,0],.028,[.372,.411,0],.0125,.018),V(3,[.372,.412,0],.0115,[.384,.411,0],.0095,.008),
@@ -163,6 +184,24 @@ PELL.pitroig={ll:PELL.gaig.ll,cel:.0022,capes:[7,5,2],c:`vec3 pell(vec3 r,vec3 n
   // cara i pit taronja, vorejats de gris
   float hx=r.x-CX,hy=r.y-CY,to=min(CY+.0165+min(hx,.0)*1.15,CY+.0165),da=mix(-.002,.030,smoothstep(-.010,-.044,r.y));float d=min((to-r.y)*.8,r.x-da);d=min(d,(r.y+.046)*1.2);if(wi<.5){k=mix(k,gr,smoothstep(-.0095,-.004,d)*.75*smoothstep(-.03,-.01,r.y));k=mix(k,ta,smoothstep(-.0018,.0018,d));}
   float e=distance(vec3(r.xy,az),vec3(OX,OY,OZ));if(e<OR*1.1){k=vec3(.006);br=1.8;}return k;}`};
+// truja: serra llarga i fosca, amb crinera al llom, galtes més clares i potes i musell negrosos
+PELL.senglar={ll:`float pel(vec3 r){float c=smoothstep(.44,.60,r.x),g=1.-smoothstep(.22,.40,r.y),e=smoothstep(.665,.69,r.y)*step(.43,r.x)*smoothstep(.040,.055,abs(r.z)),q=step(r.x,-.50)*smoothstep(.42,.36,r.y);float cr=smoothstep(.62,.72,r.y)*smoothstep(.09,.02,abs(r.z))*smoothstep(-.30,.0,r.x)*(1.-smoothstep(.46,.54,r.x));float u=distance(vec3(r.xy,abs(r.z)),vec3(.592,.553,.074));return(mix(mix(.030,mix(.013,.0065,g),max(c,g)),.007,e)+.034*cr+.022*q)*smoothstep(.011,.022,u)*(1.-smoothstep(.70,.785,r.x));}vec3 pent(vec3 r,vec3 n){return r.x<-.50&&r.y<.5?vec3(-.1,-1.2,0.):vec3(-1.0,-.35+.55*smoothstep(.62,.74,r.y),0.);}`,cel:.0046,capes:[15,8,4],
+ c:`vec3 pell(vec3 r,vec3 n,float tag,vec2 u,out float br){br=0.;if(tag>1.5){br=.22;return vec3(.022,.019,.017);}float az=abs(r.z);vec3 fo=vec3(.052,.041,.033),cl=vec3(.225,.172,.118);
+  float s=hs(floor(r/.0062)),q=texture2D(uN,vec2(r.x*.9+r.y*.4,r.y*2.6+r.z)).g;vec3 k=mix(fo,cl,clamp(smoothstep(.52,1.,s)*.62+smoothstep(.35,.75,q)*.34,0.,1.));k=mix(k,fo*.75,smoothstep(.66,.74,r.y)*smoothstep(.10,.03,az)*.8);k=mix(k,cl*.95,smoothstep(-.35,-.9,n.y)*smoothstep(.27,.36,r.y)*.35);
+  k=mix(k,vec3(.026,.022,.020),smoothstep(.36,.22,r.y));k=mix(k,vec3(.030,.025,.022),step(r.x,-.50)*smoothstep(.42,.36,r.y));
+  if(r.x>.44&&r.y>.33){float ga=smoothstep(.075,.040,length(vec2((r.x-.585)*.75,r.y-.470)))*smoothstep(.02,.05,az);k=mix(k,cl*1.25,ga*.55);k=mix(k,vec3(.050,.040,.034),smoothstep(.66,.76,r.x)*.85);
+   if(r.y>.655&&az>.045){k=mix(k,mix(fo*.6,vec3(.20,.145,.115),smoothstep(.15,.6,n.x)),.85);}
+   float e=distance(vec3(r.xy,az),vec3(.592,.553,.074));k=mix(k,cl*1.1,smoothstep(.040,.026,e)*.5);k=mix(k,vec3(.020,.016,.014),smoothstep(.021,.014,e));if(e<.0118){k=vec3(.012,.006,.004);br=1.6;}
+   if(r.x>.792){br=.18;k=vec3(.072,.052,.047)*(.8+.4*q);if(n.x>.35){float f=length(vec2((az-.0155)*1.15,(r.y-.4175)*.85));k=mix(k,vec3(.008,.005,.005),smoothstep(.0105,.0075,f));}}}return k;}`};
+// garrí: canyella, amb ratlles fosques i clares al llarg del cos
+PELL.garri={ll:`float pel(vec3 r){float c=smoothstep(.11,.17,r.x),g=1.-smoothstep(.06,.12,r.y),e=smoothstep(.252,.262,r.y);float u=distance(vec3(r.xy,abs(r.z)),vec3(.1605,.2165,.0275));return mix(mix(.0125,.0058,max(c,g)),.0035,e)*smoothstep(.0055,.0100,u)*(1.-smoothstep(.186,.203,r.x));}vec3 pent(vec3 r,vec3 n){return vec3(-.95,-.25,0.);}`,cel:.0022,capes:[13,8,4],
+ c:`vec3 pell(vec3 r,vec3 n,float tag,vec2 u,out float br){br=0.;if(tag>1.5){br=.22;return vec3(.030,.024,.020);}float az=abs(r.z);vec3 ca=vec3(.36,.215,.105),fo=vec3(.060,.034,.020),cr=vec3(.60,.46,.29);float q=texture2D(uN,vec2(r.x*3.1,r.y*2.+r.z*3.)).g;
+  vec3 k=mix(ca,cr,smoothstep(-.25,-.85,n.y)*.8);float an=atan(az,max(r.y-.168-.10*max(0.,r.x),.0005)),w=an+.16*sin(r.x*38.)*smoothstep(.2,.8,an)+(q-.5)*.22;float cos_=smoothstep(.112,.080,r.x)*smoothstep(-.142,-.118,r.x)*smoothstep(.128,.150,r.y);
+  float d=cos(w*11.4),fa=cos_*(1.-smoothstep(1.50,1.72,an+.4*smoothstep(-.06,-.11,r.x)));k=mix(k,fo,smoothstep(-.05,.35,d)*fa);k=mix(k,cr,smoothstep(-.45,-.85,d)*fa*.75);
+  k=mix(k,vec3(.46,.29,.15),smoothstep(.115,.075,r.y)*.6);k=mix(k,fo,step(r.x,-.136)*smoothstep(.140,.125,r.y));
+  if(r.x>.11&&r.y>.15){k=mix(ca*.92,cr,smoothstep(.204,.190,r.y)*.55);k=mix(k,fo*1.7,smoothstep(.232,.250,r.y)*smoothstep(.016,.006,az)*.7);if(r.y>.247)k=mix(k,mix(fo*2.,vec3(.42,.25,.18),smoothstep(.15,.6,n.x)),.8);k=mix(k,vec3(.16,.095,.055),smoothstep(.180,.198,r.x)*.8);
+   float e=distance(vec3(r.xy,az),vec3(.1605,.2165,.0275));k=mix(k,fo*.8,smoothstep(.0125,.0075,e));if(e<.0063){k=vec3(.008,.005,.004);br=1.7;}
+   if(r.x>.2035){br=.16;k=vec3(.075,.048,.040);if(n.x>.35){float f=length(vec2((az-.0062)*1.15,(r.y-.1838)*.85));k=mix(k,vec3(.008,.005,.005),smoothstep(.0044,.0031,f));}}}return k;}`};
 // ala plegada de les mallerengues: w = color, la seva màscara és wi
 const ALA=`float wi=smoothstep(.0285,.0305,az)*step(r.x,.040)*step(-.004,r.y);wi=max(wi,step(r.x,-.060)*step(.0035,r.y)*smoothstep(.0085,.0105,az));`;
 // mallerenga petita: grisa, cap negre lluent, galtes i taca del clatell blanques, dues ratlles a l'ala
@@ -203,7 +242,7 @@ PELL.plomall={ll:`float pel(vec3 r){float u=distance(vec3(r.xy,abs(r.z)),vec3(OX
    float t=smoothstep(.014,.022,h.y);float f=smoothstep(.40,.60,fract((h.x*.95+h.y*.42)*150.+cl*.7));k=mix(k,mix(ne,bl,f*.80),t);
    float e=distance(vec3(r.xy,az),vec3(OX,OY,OZ));if(e<OR*1.1){k=mix(vec3(.10,.030,.015),vec3(.005),smoothstep(OR*1.02,OR*.90,length(r.xy-vec2(OX,OY))*1.2));br=1.8;}}return k;}`};
 const OC={petita:{cap:.0345,cx:.064,cy:.037,cos:1.0,bec:{l:.017,g:.62},cua:.082,ull:.0066},blava:{cap:.0335,cx:.062,cy:.037,cos:1.06,bec:{l:.014,g:.74},cua:.092,ull:.0060},plomall:{plom:1,cap:.0330,cx:.064,cy:.037,cos:1.02,bec:{l:.018,g:.68},cua:.092,ull:.0062},pitroig:{cap:.0350,cx:.060,cy:.040,cos:1.13,bec:{l:.018,g:.52},cua:.088,ull:.0070},picot:{c1:9,c2:10,cap:.0262,cx:.080,cy:.032,cos:.95,bec:{l:.036,g:.92},cua:.108,ull:.0050},gaig:{cap:.0265,cx:.082,cy:.036,cos:1,bec:{l:.027,g:.86},cua:.135,ull:.0047},mallerenga:{cap:.0330,cx:.066,cy:.036,cos:1.02,bec:{l:.019,g:.80},cua:.105,ull:.0062}};
-const DEF={cabirol:{os:OSC,fes:()=>cabirol(false),r:1.3},mascle:{os:OSC,fes:()=>cabirol(true),pell:'cabirol',r:1.4},esquirol:{os:OSE,fes:esquirol,r:.35,esc:1.25},gaig:{os:OSO,fes:()=>ocell(OC.gaig),r:.35,esc:1.2},mallerenga:{os:OSO,fes:()=>ocell(OC.mallerenga),r:.2,esc:.62},petita:{os:OSO,fes:()=>ocell(OC.petita),r:.2,esc:.50},blava:{os:OSO,fes:()=>ocell(OC.blava),r:.2,esc:.54},plomall:{os:OSO,fes:()=>ocell(OC.plomall),r:.2,esc:.55},guineu:{os:OSG,fes:guineu,r:.62,esc:1.05},salamandra:{os:OSS,fes:salamandra,r:.13,esc:1.25},pitroig:{os:OSO,fes:()=>ocell(OC.pitroig),r:.2,esc:.64},picot:{os:OSP,fes:()=>ocell(OC.picot),r:.3,esc:.90}};
+const DEF={cabirol:{os:OSC,fes:()=>cabirol(false),r:1.3},mascle:{os:OSC,fes:()=>cabirol(true),pell:'cabirol',r:1.4},esquirol:{os:OSE,fes:esquirol,r:.35,esc:1.25},gaig:{os:OSO,fes:()=>ocell(OC.gaig),r:.35,esc:1.2},mallerenga:{os:OSO,fes:()=>ocell(OC.mallerenga),r:.2,esc:.62},petita:{os:OSO,fes:()=>ocell(OC.petita),r:.2,esc:.50},blava:{os:OSO,fes:()=>ocell(OC.blava),r:.2,esc:.54},plomall:{os:OSO,fes:()=>ocell(OC.plomall),r:.2,esc:.55},senglar:{os:OSQ,fes:senglar,r:.80,esc:1.02},garri:{os:OSR,fes:garri,r:.25,esc:1.05},guineu:{os:OSG,fes:guineu,r:.62,esc:1.05},salamandra:{os:OSS,fes:salamandra,r:.13,esc:1.25},pitroig:{os:OSO,fes:()=>ocell(OC.pitroig),r:.2,esc:.64},picot:{os:OSP,fes:()=>ocell(OC.picot),r:.3,esc:.90}};
 const G={};
 const subst=(s,k)=>{const q=OC[k];if(!q)return s;const f=x=>x.toFixed(5);return s.replace(/\bOX\b/g,f(q.cx+.012)).replace(/\bOY\b/g,f(q.cy+.004)).replace(/\bOZ\b/g,f(q.cap*.80)).replace(/\bOR\b/g,f(q.ull)).replace(/\bCX\b/g,f(q.cx)).replace(/\bCY\b/g,f(q.cy))};
 const VS=k=>`attribute float tag;attribute vec3 bI,bW;uniform mat4 uB[${NB}],uM;uniform float uNc,uE,uObe;varying vec3 vP,vN,vR,vRn;varying float vH;varying vec3 vT;${subst(PELL[k].ll,k)}
