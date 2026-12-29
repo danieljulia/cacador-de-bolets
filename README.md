@@ -82,6 +82,7 @@ Els scripts `tex/fes.mjs` i `sons/fes.mjs` van generar les textures i els sons. 
 - **Sons:** gravacions de Freesound amb llicència CC0 o CC BY. Autors i enllaços a [sons/CREDITS.md](sons/CREDITS.md).
 - **Fotos de les fitxes:** Wikimedia Commons, cadascuna amb la seva llicència. Autors i enllaços a [tex/CREDITS.md](tex/CREDITS.md).
 - **Textos de les fitxes:** resumits de la [Viquipèdia](https://ca.wikipedia.org), CC BY-SA 4.0.
+- **Tècniques gràfiques:** l'ampliació de la imatge és [FidelityFX Super Resolution 1](https://github.com/GPUOpen-Effects/FidelityFX-FSR), © Advanced Micro Devices, llicència MIT, adaptada de la versió de three.js. Les ombres que es difuminen, l'exposició automàtica i l'herba per parcel·les segueixen idees de [slop-newyork](https://github.com/mrdoob/slop-newyork), de mrdoob, llicència MIT.
 
 ## Llicència
 
