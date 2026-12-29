@@ -4,7 +4,7 @@ Joc 3D en primera persona, al navegador: passeja per un bosc infinit i omple la 
 
 **[Juga-hi](https://danieljulia.github.io/cacador-de-bolets/)**, a l'ordinador o al mòbil.
 
-[![Reigs bords al peu d'un arbre, amb el títol «Caçador de bolets»](public/compartir-6-ca.jpg)](https://danieljulia.github.io/cacador-de-bolets/)
+[![Reigs bords al peu d'un arbre, amb el títol «Caçador de bolets»](public/compartir-7-ca.jpg)](https://danieljulia.github.io/cacador-de-bolets/)
 
 > És un joc: no el facis servir per identificar bolets de debò.
 
@@ -17,7 +17,7 @@ Joc 3D en primera persona, al navegador: passeja per un bosc infinit i omple la 
 - **Cada espècie té una fitxa** amb foto, dades i una nota del 0 al 10.
 - **Càmera:** botó dret del ratolí o la Z per apuntar, la roda per al zoom i clic per fer la foto. Al mòbil, el botó de la càmera. Les fotos es guarden en una galeria dins del navegador (G), sense enviar res enlloc, i es poden baixar o esborrar.
 - **Temps:** de vegades el cel es tapa i es posa a ploure. Per triar-lo: `?temps=sol`, `?temps=tapat` o `?temps=pluja`.
-- **Animals:** esquirols, cabirols, porcs senglars (una truja amb garrins, que furga i deixa clapes de terra remoguda), gaigs, quatre mallerengues (carbonera, petita, blava i emplomallada), pit-roigs, guineus i picots garsers grossos, que repiquen als troncs. Cada mallerenga té el seu hàbitat: la carbonera, rouredes i vores de clariana; la petita, avetoses bosc endins; la blava, rouredes; l'emplomallada, pinedes. Quan plou, també salamandres; si és l'única casella que et falta, plourà de seguida. Sovint passen a prop teu. Si corres, fugen; si t'ajups i t'estàs quiet, s'acosten.
+- **Animals:** esquirols, cabirols, porcs senglars (una truja amb garrins, que furga i deixa clapes de terra remoguda), gaigs, quatre mallerengues (carbonera, petita, blava i emplomallada), pit-roigs, guineus i picots garsers grossos, que repiquen als troncs. Cada mallerenga té el seu hàbitat: la carbonera, rouredes i vores de clariana; la petita, avetoses bosc endins; la blava, rouredes; l'emplomallada, pinedes. Entre la fullaraca hi ha eriçons, que es fan una bola si t'hi acostes. Quan plou, també surten salamandres i gripaus comuns, que rauquen, salten i s'inflen; si només et falten aquests, plourà de seguida. Sovint passen a prop teu. Si corres, fugen; si t'ajups i t'estàs quiet, s'acosten.
 
 | Tecla | Què fa |
 |---|---|

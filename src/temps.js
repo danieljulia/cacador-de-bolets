@@ -16,7 +16,7 @@ export function fesTemps(sc){const SOL=U.uSunC.value.clone(),w=U.uTe.value;let f
   // per triar-lo: ?temps=sol, ?temps=tapat o ?temps=pluja
   fixa(e){fixat=e in PROPER?e:null;this.comenca()},
   posa(){w.set(this.nu,this.pl,this.mu,0);U.uSunC.value.copy(SOL).multiplyScalar(lerp(1,.035,this.nu));gotes.visible=esq.visible=this.pl>.004},
-  // falta: 1 si encara no té la salamandra, que només surt amb pluja; 2 si és l'única casella que li queda
+  // falta: 1 si encara no té la salamandra o el gripau, que només surten amb pluja; 2 si ja no li falta res més
   frame(dt,falta=0){if(falta>1&&!fixat)this.seg=this.estat=='pluja'?Math.max(this.seg,20):Math.min(this.seg,20);if(!fixat&&(this.seg-=dt)<0)[this.estat,this.seg]=falta&&this.estat=='tapat'?['pluja',R(70,130)]:PROPER[this.estat]();const n=this.estat=='sol'?0:1,p=this.estat=='pluja'?1:0;
    // no plou fins que és ben tapat, i no s'obre fins que ja quasi no plou
    const cap=(a,b,s)=>a+clamp(b-a,-s*dt,s*dt);if(n||this.pl<.25)this.nu=cap(this.nu,n,1/17);this.pl=cap(this.pl,p&&this.nu>.85?1:0,p?1/16:1/12);this.mu=cap(this.mu,this.pl>.1?1:0,this.pl>.1?this.pl/22:this.nu>.5?1/160:1/80);this.posa()}};

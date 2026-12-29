@@ -26,6 +26,8 @@ Sons de Freesound. Amb llicència CC0 1.0 (domini públic):
 - «Blue Tit and Great Tit», naturenotesuk — https://freesound.org/s/427402/
 - «Wild boars», felix.blume — https://freesound.org/s/612995/
 - «wild boar squeak field recording with tascam dr-70d & Rode NTG4+», Garuda1982 — https://freesound.org/s/425241/
+- «Common toad (Bufo bufo)», Breviceps — https://freesound.org/s/462863/
+- «Hedgehog smell and run.mp3», ffdown — https://freesound.org/s/570301/
 
 Amb llicència [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), retallats i filtrats:
 - «110422-001_coal_tit.wav» (mallerenga petita), reinsamba — https://freesound.org/s/120830/
