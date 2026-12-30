@@ -1,6 +1,7 @@
 // So del bosc: tot són gravacions CC0 o CC BY (vegeu sons/CREDITS.md), situades en l'espai al voltant del caminant
 import EF from'../sons/efectes.mp3';import VE from'../sons/vent.mp3';import OC from'../sons/ocells.mp3';import MAPA from'../sons/mapa.json';import{clamp,lerp,noise,sm}from'./mon.js';
 const r=Math.random,R=(a,b)=>a+(b-a)*r(),bin=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
+const ALE=.16;
 // nom: [pes, distància mínima, màxima, alçada, volum, repeticions]
 const FAUNA={cargolet:[2.4,9,24,1,.55,1],pinsa:[3.0,14,38,9,.60,3],picot:[2.2,28,70,9,.9,2],corb:[1.1,50,110,30,1.3,2],gaig:[1.3,25,60,11,.8,1],esquirol:[1.0,12,28,8,.55,1],mallerenga:[1.8,9,22,4,.55,1],petita:[2.0,9,24,6,.5,1],blava:[1.8,9,22,5,.5,1],plomall:[1.8,8,20,3,.5,1],pitroig:[2.0,8,20,2,.5,1],cucut:[1.0,70,130,14,1.5,2],cabirol:[.45,60,110,1,1.4,3],senglar:[1.3,22,50,.5,.95,2],gripau:[1.6,4,12,.1,.6,3],animal:[1.5,11,22,.2,.40,1],branca:[.8,14,32,.3,.35,1],cruix:[1.2,8,25,7,.5,1]};
 export class So{constructor(){const A=this.a=new(window.AudioContext||window.webkitAudioContext)();this.muted=false;this.v=0;this.ult={};this.seg=3;const o=this.out=A.createGain();o.gain.value=0;const c=A.createDynamicsCompressor();c.threshold.value=-12;c.ratio.value=3;o.connect(c).connect(A.destination);this.an=A.createAnalyser();c.connect(this.an);
@@ -23,8 +24,11 @@ export class So{constructor(){const A=this.a=new(window.AudioContext||window.web
  toc(x,y,z,g){if(!this.ef||this.muted)return;const A=this.a,T=A.currentTime,s=A.createBufferSource(),v=A.createGain(),p=A.createPanner();s.buffer=this.ef;s.playbackRate.value=R(.92,1.06);p.panningModel='HRTF';p.distanceModel='inverse';p.refDistance=5;p.positionX.value=x;p.positionY.value=y;p.positionZ.value=z;v.gain.setValueAtTime(0,T);v.gain.linearRampToValueAtTime(.34*g,T+.003);v.gain.setValueAtTime(.34*g,T+.034);v.gain.linearRampToValueAtTime(0,T+.052);s.connect(v).connect(p).connect(this.out);s.start(T,MAPA.picot[0][0]+this.des+.205,.07);setTimeout(()=>p.disconnect(),400)}
  mou(){this.a.resume()}
  frame(dt,t,p,d,v){const L=this.a.listener,T=this.a.currentTime;this.p=p;if(L.positionX){L.positionX.value=p.x;L.positionY.value=p.y;L.positionZ.value=p.z;L.forwardX.value=d.x;L.forwardY.value=d.y;L.forwardZ.value=d.z}else{L.setPosition(p.x,p.y,p.z);L.setOrientation(d.x,d.y,d.z,0,1,0)}
+  this.respira(dt,v);
   if(!this.vent||(this.q=(this.q||0)+dt)<.1)return;this.q=0;const g=noise(t*.07,3,5)*.7+noise(t*.31,8,6)*.3;this.vent.gain.setTargetAtTime(.22+1.25*g*g,T,.6);this.ventF.frequency.setTargetAtTime(1500+7500*g,T,.6);const te=this.temps||{nu:0,pl:0};if(te.pl>0&&!this.plu)this.pluja();if(this.plu)this.plu.gain.setTargetAtTime(1.15*Math.pow(te.pl,1.3),T,.5);this.oc.gain.setTargetAtTime(.75*(1.15-.6*g)*(1-.3*te.nu)*(1-.85*te.pl),T,1);
   this.seg-=.1*(1-.7*te.pl);if(this.seg<0){this.seg=R(3.5,13);const W=k=>k==this.dar?0:FAUNA[k][0]*(this.escau?this.escau(k):1);let s=0;for(const k in FAUNA)s+=W(k);s*=r();for(const k in FAUNA){const w=W(k);if(!w)continue;s-=w;if(s<=0){this.fauna(k);break}}}}
+ // respiració: comença al cap d'uns segons de córrer, creix a poc a poc i s'apaga quan ja has parat. ALE: volum
+ respira(dt,v){const c=v>3.2,a=this.ale=clamp((this.ale||0)+dt*(c?1/9:-1/6));if(a<.12){this.fa=0;return}const f=this.fa||0,n=f+dt*(c?lerp(.8,1.02,a):lerp(.45,.8,a));this.fa=n;const g=ALE*sm(.08,.9,a),t=lerp(.95,1.12,a);if(Math.floor(n)>Math.floor(f))this.toca('expira',g*R(.8,1),t*R(.96,1.04),{lp:4200});if(Math.floor(n+.5)>Math.floor(f+.5))this.toca('inspira',g*.6*R(.8,1),t*R(.96,1.04),{lp:5200})}
  // salt, caiguda i topada: les mateixes gravacions de petjades, més greus i apagades
  salta(){this.toca('frec',.22,R(1.1,1.25));this.toca('corre',.35,R(.95,1.05))}
  sec(v,t=.62){this.toca('corre',v*.9,t*R(.94,1.06),{lp:520})}
