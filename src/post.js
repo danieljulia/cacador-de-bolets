@@ -30,14 +30,14 @@ export class Post{constructor(r){this.r=r;const o={type:THREE.HalfFloatType,minF
  // desenfocament de moviment: amb la profunditat se sap on era cada punt un instant abans (R) i s'escampa el color per aquest camí.
  // Es mira també la profunditat del voltant perquè els troncs propers s'escampin fora de la seva silueta.
  // El braç i el cistell (a menys de li, a baix a la dreta del cos) van amb la càmera: ni es desenfoquen ni taquen el fons
- this.mov=M(`uniform sampler2D t,ao;uniform highp sampler2D d;uniform mat4 R,Y;uniform float as,li;bool meu(vec2 u,float q){if(q>li)return false;vec4 p=Y*vec4(u*2.-1.,q*2.-1.,1.);return p.x>-.1*p.w&&p.y<-.08*p.w;}
+ this.mov=M(`uniform sampler2D t,ao;uniform highp sampler2D d;uniform mat4 R,Y;uniform float as,li;vec3 net(vec3 c){return c.r>=0.&&c.g>=0.&&c.b>=0.?min(c,vec3(4.)):vec3(0.);}bool meu(vec2 u,float q){if(q>li)return false;vec4 p=Y*vec4(u*2.-1.,q*2.-1.,1.);return p.x>-.1*p.w&&p.y<-.08*p.w;}
   void main(){float q=textureLod(d,v,0.).r;if(meu(v,q)){gl_FragColor=vec4(texture2D(t,v).rgb,texture2D(ao,v).r);return;}float n=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
    for(int i=0;i<8;i++){float a=(float(i)+n)*.7854,l=(i-(i/2)*2==0)?.008:.02,e;vec2 u=v+vec2(cos(a),sin(a)*as)*l;e=textureLod(d,u,0.).r;if(!meu(u,e))q=min(q,e);}
    vec4 p=R*vec4(v*2.-1.,q*2.-1.,1.);vec2 w=v-(p.xy/max(p.w,1e-4)*.5+.5);w*=min(1.,.11/max(length(w),1e-5));
-   vec4 s=vec4(min(texture2D(t,v).rgb,vec3(12.)),texture2D(ao,v).r)*.01;float W=.01;for(int i=0;i<14;i++){vec2 u=clamp(v+w*((float(i)+n)/14.-.5),.001,.999);float k=meu(u,textureLod(d,u,0.).r)?0.:1.;s+=vec4(min(texture2D(t,u).rgb,vec3(12.)),texture2D(ao,u).r)*k;W+=k;}gl_FragColor=s/W;}`,{t:t(),ao:t(),d:t(),R:{value:new THREE.Matrix4()},Y:{value:new THREE.Matrix4()},as:{value:1},li:{value:0}});
+   vec4 s=vec4(net(texture2D(t,v).rgb),texture2D(ao,v).r)*.01;float W=.01;for(int i=0;i<14;i++){vec2 u=clamp(v+w*((float(i)+n)/14.-.5),.001,.999);float k=meu(u,textureLod(d,u,0.).r)?0.:1.;s+=vec4(net(texture2D(t,u).rgb),texture2D(ao,u).r)*k;W+=k;}gl_FragColor=s/W;}`,{t:t(),ao:t(),d:t(),R:{value:new THREE.Matrix4()},Y:{value:new THREE.Matrix4()},as:{value:1},li:{value:0}});
  // el mateix per als animals que es mouen de pressa i les ales: V diu cap on va cada punt. El fons es queda nítid i l'animal s'hi escampa a sobre.
  // bx: rectangle de la imatge on hi ha animals ràpids; a fora només copia
- this.mova=M(`uniform sampler2D t,ao,V;uniform vec4 bx;uniform float as,mv;vec4 T(vec2 u){vec4 c=texture2D(t,u);return vec4(min(c.rgb,vec3(12.)),mv>.5?c.a:texture2D(ao,u).r);}
+ this.mova=M(`uniform sampler2D t,ao,V;uniform vec4 bx;uniform float as,mv;vec4 T(vec2 u){vec4 c=texture2D(t,u);return vec4(c.r>=0.&&c.g>=0.&&c.b>=0.?min(c.rgb,vec3(4.)):vec3(0.),mv>.5?c.a:texture2D(ao,u).r);}
   vec4 W(vec2 u){vec4 q=texture2D(V,u);return vec4(q.xy/max(q.a,.02),0.,smoothstep(0.,.25,q.a));}
   void main(){vec4 c=mv>.5?texture2D(t,v):vec4(texture2D(t,v).rgb,texture2D(ao,v).r);gl_FragColor=c;if(v.x<bx.x||v.y<bx.y||v.x>bx.z||v.y>bx.w)return;float n=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
    vec4 m=W(v);vec2 w=m.xy,px=1.2/vec2(textureSize(V,0));for(int i=0;i<4;i++)m.a=max(m.a,W(v+px*vec2(float(i&1)*2.-1.,float(i>>1)*2.-1.)).a);// també la vora suavitzada de l'animal
