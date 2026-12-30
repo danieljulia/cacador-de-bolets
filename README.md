@@ -24,6 +24,7 @@ Joc 3D en primera persona, al navegador: passeja per un bosc infinit i omple la 
 | `W A S D` | Caminar |
 | Ratolí | Mirar |
 | `Majúscules` | Córrer |
+| `Espai` | Saltar (per passar troncs caiguts) |
 | `C` | Ajupir-se |
 | `E` | Collir |
 | `B` | Cistell |
