@@ -1,7 +1,7 @@
 // So del bosc: tot són gravacions CC0 o CC BY (vegeu sons/CREDITS.md), situades en l'espai al voltant del caminant
 import EF from'../sons/efectes.mp3';import VE from'../sons/vent.mp3';import OC from'../sons/ocells.mp3';import MAPA from'../sons/mapa.json';import{clamp,lerp,noise,sm}from'./mon.js';
 const r=Math.random,R=(a,b)=>a+(b-a)*r(),bin=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
-const ALE=.16;
+const ALE=.16,GEM=.25;
 // nom: [pes, distància mínima, màxima, alçada, volum, repeticions]
 const FAUNA={cargolet:[2.4,9,24,1,.55,1],pinsa:[3.0,14,38,9,.60,3],picot:[2.2,28,70,9,.9,2],corb:[1.1,50,110,30,1.3,2],gaig:[1.3,25,60,11,.8,1],esquirol:[1.0,12,28,8,.55,1],mallerenga:[1.8,9,22,4,.55,1],petita:[2.0,9,24,6,.5,1],blava:[1.8,9,22,5,.5,1],plomall:[1.8,8,20,3,.5,1],pitroig:[2.0,8,20,2,.5,1],cucut:[1.0,70,130,14,1.5,2],cabirol:[.45,60,110,1,1.4,3],senglar:[1.3,22,50,.5,.95,2],gripau:[1.6,4,12,.1,.6,3],animal:[1.5,11,22,.2,.40,1],branca:[.8,14,32,.3,.35,1],cruix:[1.2,8,25,7,.5,1]};
 export class So{constructor(){const A=this.a=new(window.AudioContext||window.webkitAudioContext)();this.muted=false;this.v=0;this.ult={};this.seg=3;const o=this.out=A.createGain();o.gain.value=0;const c=A.createDynamicsCompressor();c.threshold.value=-12;c.ratio.value=3;o.connect(c).connect(A.destination);this.an=A.createAnalyser();c.connect(this.an);
@@ -33,7 +33,8 @@ export class So{constructor(){const A=this.a=new(window.AudioContext||window.web
  salta(){this.toca('frec',.22,R(1.1,1.25));this.toca('corre',.35,R(.95,1.05))}
  sec(v,t=.62){this.toca('corre',v*.9,t*R(.94,1.06),{lp:520})}
  aterra(v,fusta){v=clamp(v,.4,1.2);this.sec(v*(fusta?1.3:.8),fusta?.8:.6);this.toca(fusta?'molsa':'corre',.6*v,R(.82,.92));if(!fusta)this.toca('pinassa',.45*v,R(.9,1),{w:.02})}
- topa(g){this.sec(1.5*g,.55);this.toca('frec',.3*g,R(.8,.95),{w:.03});if(r()<.5)this.toca('branca2',.16*g,R(.9,1.1),{w:.05})}
+ // arbre: hi surt un gemec lleu, triat entre nou i mai el mateix dos cops seguits. GEM: volum
+ topa(g,arbre){const T=this.a.currentTime;if(arbre&&T-(this.tg??-9)>1){this.tg=T;this.toca('gemec',GEM*(g<1?.5:1)*R(.8,1),R(.93,1.06),{lp:6000,w:.06})}this.sec(1.5*g,.55);this.toca('frec',.3*g,R(.8,.95),{w:.03});if(r()<.5)this.toca('branca2',.16*g,R(.9,1.1),{w:.05})}
  pas(sol,m,baies){if(sol=='fusta'){this.sec(m==1?.8:.5,.85);sol='molsa'}const c=this.costat=-(this.costat||1),o={pan:c*.10};if(sol=='molsa'){if(m==1)this.toca('corre',R(.55,.8),R(.92,1.06),o);else this.toca('molsa',(m<0?.25:.50)*R(.75,1.1),R(.90,1.04),o)}else{if(sol=='fulles')this.toca('frec',(m==1?.42:m<0?.14:.28)*R(.75,1.1),R(.92,1.15),o);this.toca('pinassa',(sol=='fulles'?.6:1)*(m==1?.5:m<0?.14:.30)*R(.8,1.1),R(m==1?1.05:.94,m==1?1.2:1.06),o);if(m!=1)this.toca('molsa',.16,R(.9,1),o)}
   if(baies>.3)this.toca('frec',.22*baies*(m==1?1.5:1)*R(.7,1.1),R(1,1.25),{pan:-c*.2,w:.05});if(r()<.022)this.toca(r()<.5?'branca':'branca2',R(.10,.25),R(.85,1.2),o)}
  talla(d){this.toca('talla',.42,R(1.0,1.15)*(d<3?1.18:d>8?.92:1),{pan:.1});this.toca('frec',.12,1.2,{pan:-.2})}
